@@ -14185,4 +14185,200 @@
       "reason": ""
     }
   ]
+<!-- SUBISU ADMIN LOCK (Option A: Read-Only for Staff) -->
+<style>
+  #subisu-lock-bar {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 99999;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(10px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: #e2e8f0;
+  }
+  #subisu-lock-bar button {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  #subisu-lock-bar button.logout-btn { background: #dc2626; }
+  /* Hide / Disable write controls when locked */
+  body.subisu-locked form button[type="submit"],
+  body.subisu-locked .btn-add,
+  body.subisu-locked .btn-save,
+  body.subisu-locked .btn-delete,
+  body.subisu-locked .btn-edit,
+  body.subisu-locked .btn-reset,
+  body.subisu-locked input[type="file"],
+  body.subisu-locked [onclick*="delete"],
+  body.subisu-locked [onclick*="Delete"],
+  body.subisu-locked [onclick*="reset"],
+  body.subisu-locked [onclick*="Reset"],
+  body.subisu-locked [onclick*="save"],
+  body.subisu-locked [onclick*="Save"],
+  body.subisu-locked [onclick*="add"],
+  body.subisu-locked [onclick*="Add"],
+  body.subisu-locked [onclick*="import"],
+  body.subisu-locked [onclick*="Import"] {
+    pointer-events: none !important;
+    opacity: 0.35 !important;
+    filter: grayscale(1);
+    cursor: not-allowed !important;
+  }
+  body.subisu-locked form input,
+  body.subisu-locked form select,
+  body.subisu-locked form textarea {
+    pointer-events: none !important;
+    opacity: 0.65 !important;
+  }
+  /* Login Modal */
+  #subisu-login-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #subisu-login-box {
+    background: #0f172a;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 16px;
+    padding: 24px;
+    width: 320px;
+    max-width: 92vw;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    color: #f8fafc;
+  }
+  #subisu-login-box h3 { margin: 0 0 6px; font-size: 18px; }
+  #subisu-login-box p { margin: 0 0 16px; font-size: 12px; color: #94a3b8; }
+  #subisu-login-box input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #fff;
+    font-size: 14px;
+  }
+  #subisu-login-err { color: #f87171; font-size: 12px; min-height: 16px; margin-bottom: 8px; }
+  .subisu-modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .subisu-modal-actions button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #subisu-btn-cancel { background: #334155; color: #e2e8f0; }
+  #subisu-btn-submit { background: #2563eb; color: #fff; }
+</style>
+
+<div id="subisu-lock-bar">
+  <span id="subisu-status-text">🔒 View-Only Mode</span>
+  <button id="subisu-auth-btn" onclick="openSubisuLogin()">Admin Login</button>
+</div>
+
+<div id="subisu-login-modal">
+  <div id="subisu-login-box">
+    <h3>🔒 Admin Login</h3>
+    <p>Data entry, edit ra delete garna admin credentials halnuhos.</p>
+    <input type="text" id="subisu-user" placeholder="Username" autocomplete="off">
+    <input type="password" id="subisu-pass" placeholder="Password" autocomplete="off">
+    <div id="subisu-login-err"></div>
+    <div class="subisu-modal-actions">
+      <button id="subisu-btn-cancel" onclick="closeSubisuLogin()">Cancel</button>
+      <button id="subisu-btn-submit" onclick="verifySubisuLogin()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const ADMIN_USER = "subisu";
+  const ADMIN_PASS = "P@$$w0rDnepal";
+  const SESSION_KEY = "subisu_admin_unlocked";
+
+  function applyLockState() {
+    const isAdmin = sessionStorage.getItem(SESSION_KEY) === "1";
+    document.body.classList.toggle("subisu-locked", !isAdmin);
+    const status = document.getElementById("subisu-status-text");
+    const btn = document.getElementById("subisu-auth-btn");
+    if (isAdmin) {
+      status.textContent = "🔓 Admin Mode Active";
+      btn.textContent = "Logout";
+      btn.className = "logout-btn";
+      btn.onclick = function() {
+        sessionStorage.removeItem(SESSION_KEY);
+        applyLockState();
+      };
+    } else {
+      status.textContent = "🔒 View-Only Mode";
+      btn.textContent = "Admin Login";
+      btn.className = "";
+      btn.onclick = window.openSubisuLogin;
+    }
+  }
+
+  window.openSubisuLogin = function() {
+    document.getElementById("subisu-login-err").textContent = "";
+    document.getElementById("subisu-user").value = "";
+    document.getElementById("subisu-pass").value = "";
+    document.getElementById("subisu-login-modal").style.display = "flex";
+    setTimeout(() => document.getElementById("subisu-user").focus(), 50);
+  };
+
+  window.closeSubisuLogin = function() {
+    document.getElementById("subisu-login-modal").style.display = "none";
+  };
+
+  window.verifySubisuLogin = function() {
+    const u = document.getElementById("subisu-user").value.trim();
+    const p = document.getElementById("subisu-pass").value;
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      sessionStorage.setItem(SESSION_KEY, "1");
+      closeSubisuLogin();
+      applyLockState();
+    } else {
+      document.getElementById("subisu-login-err").textContent = "Username wa Password milena!";
+    }
+  };
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && document.getElementById("subisu-login-modal").style.display === "flex") {
+      verifySubisuLogin();
+    }
+  });
+
+  // Block form submit if locked
+  document.addEventListener("submit", function(e) {
+    if (document.body.classList.contains("subisu-locked")) {
+      e.preventDefault();
+      e.stopPropagation();
+      openSubisuLogin();
+    }
+  }, true);
+
+  applyLockState();
+})();
+</script>
 }
