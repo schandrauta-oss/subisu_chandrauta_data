@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUBISU CHANDRAUTA BRANCH </title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Executive Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS for Multi-Sheet Excel (.xlsx) Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #040814;
+      background-image: 
+        radial-gradient(circle at 10% 12%, rgba(14, 165, 233, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 90% 18%, rgba(79, 70, 229, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.10) 0%, transparent 45%);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    .scene-3d {
+      perspective: 1300px;
+    }
+
+    .card-3d {
+      background: linear-gradient(155deg, rgba(16, 27, 54, 0.90), rgba(8, 14, 30, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.20);
+      box-shadow: 
+        0 18px 36px -10px rgba(0, 0, 0, 0.72),
+        0 6px 16px -4px rgba(14, 165, 233, 0.10),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(16px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      transform-style: preserve-3d;
+    }
+
+    .card-3d:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 
+        0 24px 44px -12px rgba(0, 0, 0, 0.82),
+        0 10px 24px -6px rgba(14, 165, 233, 0.22),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Highlight state when editing a saved task */
+    .editing-highlight {
+      border-color: rgba(251, 191, 36, 0.75) !important;
+      box-shadow:
+        0 0 0 2px rgba(245, 158, 11, 0.28),
+        0 22px 44px -10px rgba(245, 158, 11, 0.18),
+        inset 0 1px 0 0 rgba(253, 224, 71, 0.25) !important;
+    }
+
+    /* 3D Isometric Podium Pedestals */
+    .podium-gold {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.30) 0%, rgba(12, 19, 38, 0.97) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 24px 50px -10px rgba(245, 158, 11, 0.32), inset 0 2px 0 rgba(253, 224, 71, 0.48);
+    }
+
+    .podium-silver {
+      background: linear-gradient(180deg, rgba(148, 163, 184, 0.25) 0%, rgba(12, 19, 38, 0.97) 100%);
+      border: 1px solid rgba(203, 213, 225, 0.48);
+      box-shadow: 0 18px 40px -10px rgba(148, 163, 184, 0.22), inset 0 2px 0 rgba(241, 245, 249, 0.35);
+    }
+
+    .podium-bronze {
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.25) 0%, rgba(12, 19, 38, 0.97) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.40);
+      box-shadow: 0 18px 40px -10px rgba(180, 83, 9, 0.22), inset 0 2px 0 rgba(251, 191, 36, 0.28);
+    }
+
+    .bar-3d-track {
+      background: rgba(9, 15, 32, 0.9);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .bar-3d-fill {
+      box-shadow: 0 2px 12px rgba(14, 165, 233, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #060B19; }
+    ::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #0EA5E9; }
+
+    @keyframes slideInUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideInUp 0.24s ease-out forwards; }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      z-index: 60;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(251, 191, 36, 0.28), inset 0 1px 0 rgba(253, 224, 71, 0.45); }
+      50% { box-shadow: 0 0 42px rgba(251, 191, 36, 0.52), inset 0 1px 0 rgba(253, 224, 71, 0.75); }
+    }
+    .winner-banner-glow {
+      animation: glowPulse 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Executive Header -->
+  <header class="sticky top-0 z-40 border-b border-sky-500/20 bg-[#050A18]/92 backdrop-blur-xl">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-700 p-[1px] shadow-lg shadow-sky-500/30 flex-shrink-0">
+          <div class="w-full h-full rounded-2xl bg-[#070E20] flex items-center justify-center">
+            <svg class="w-6 h-6 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-sky-200 to-cyan-400 bg-clip-text text-transparent">
+              SUBISU CHANDRAUTA BRANCH
+            </h1>
+            <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-gradient-to-r from-sky-500/20 to-indigo-500/20 text-sky-300 border border-sky-400/35">
+              Unified Cross-Team M&amp;E 3D
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Any Staff • Any Task • Unified Scoring across Renewal, Support, HUDA, Network, Collection &amp; New Connection
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openTeamModal()" class="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 text-slate-100 border border-slate-600/60 text-xs font-semibold flex items-center gap-2 transition shadow">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          Staff &amp; Team Leaders
+        </button>
+
+        <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-emerald-600/25">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Export Full Excel (.xlsx)
+        </button>
+
+        <button onclick="downloadJsonBackup()" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-sky-950/60 text-sky-300 border border-sky-500/35 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Backup JSON
+        </button>
+
+        <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-indigo-950/60 text-indigo-300 border border-indigo-500/35 text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Restore JSON
+          <input type="file" id="restore-json-input" accept=".json,application/json" onchange="handleJsonRestore(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Filter & Report Period Control Bar -->
+    <section class="card-3d rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <!-- Period Selector -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Report View:
+          </span>
+
+          <div class="inline-flex rounded-xl bg-[#050A18] p-1 border border-slate-700/80">
+            <button id="mode-day" onclick="setReportMode('day')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+              Day-Wise
+            </button>
+            <button id="mode-month" onclick="setReportMode('month')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-white shadow">
+              Monthly Report
+            </button>
+            <button id="mode-all" onclick="setReportMode('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+              All-Time
+            </button>
+          </div>
+
+          <div id="picker-day-wrap" class="hidden">
+            <input type="date" id="filter-date" onchange="renderDashboard()" class="bg-[#081024] border border-sky-500/40 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <div id="picker-month-wrap">
+            <input type="month" id="filter-month" onchange="renderDashboard()" class="bg-[#081024] border border-sky-500/40 rounded-xl px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-400" />
+          </div>
+
+          <!-- Team Leader Filter -->
+          <div class="flex items-center gap-1.5 pl-1">
+            <span class="text-xs font-semibold text-slate-400">Team Leader:</span>
+            <select id="filter-leader" onchange="renderDashboard()" class="bg-[#081024] border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs font-semibold text-sky-200 focus:outline-none focus:border-sky-400">
+              <option value="ALL">All Team Leaders</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Outlet Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Outlet:</span>
+          <button onclick="setOutletFilter('ALL')" data-outlet="ALL" class="outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/20">
+            All Outlets
+          </button>
+          <button onclick="setOutletFilter('Chandrauta')" data-outlet="Chandrauta" class="outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/70 hover:border-sky-500/40">
+            Chandrauta
+          </button>
+          <button onclick="setOutletFilter('Gorusinghe')" data-outlet="Gorusinghe" class="outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/70 hover:border-sky-500/40">
+            Gorusinghe
+          </button>
+          <button onclick="setOutletFilter('Krishnanagar')" data-outlet="Krishnanagar" class="outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/70 hover:border-sky-500/40">
+            Krishnanagar
+          </button>
+          <button onclick="setOutletFilter('Bijaynagar')" data-outlet="Bijaynagar" class="outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/70 hover:border-sky-500/40">
+            Bijaynagar
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- UNIFIED CROSS-FUNCTIONAL FIELD TASK ENTRY CONSOLE -->
+    <section id="entry-console-section" class="card-3d rounded-2xl p-5 sm:p-6 border-sky-400/30 transition-all">
+      <!-- Editing Saved Task Banner (Visible only during task edit) -->
+      <div id="editing-task-banner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-amber-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <strong class="uppercase tracking-wider">Editing Saved Task:</strong>
+          <span id="editing-task-label" class="font-semibold text-white"></span>
+        </div>
+        <button type="button" onclick="cancelEditTask()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/30 text-xs font-bold transition self-start sm:self-auto">
+          Cancel Edit
+        </button>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-5">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-extrabold uppercase tracking-wider">
+              Cross-Team Scoring Enabled
+            </span>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">Unified Field Task Entry Console</h2>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">
+            Any staff member (Renewal, Support, Network, or Hybrid) can log ANY task below—all points automatically merge into their Unified Total Score.
+          </p>
+        </div>
+
+        <!-- Category Selector Tabs -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="selectUnifiedCategory('renewal')" id="ucat-renewal" class="ucat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition">
+            1. Renewal (+0.5 / +2.5)
+          </button>
+          <button type="button" onclick="selectUnifiedCategory('support')" id="ucat-support" class="ucat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/80 hover:border-indigo-400/50 transition">
+            2. Support (+1.0) &amp; HUDA (+0.5)
+          </button>
+          <button type="button" onclick="selectUnifiedCategory('network')" id="ucat-network" class="ucat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/80 hover:border-cyan-400/50 transition">
+            3. Network Ops (2.0–10)
+          </button>
+          <button type="button" onclick="selectUnifiedCategory('collection')" id="ucat-collection" class="ucat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/80 hover:border-emerald-400/50 transition">
+            4. Pending Collection (NPR)
+          </button>
+          <button type="button" onclick="selectUnifiedCategory('newconnection')" id="ucat-newconnection" class="ucat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/80 hover:border-fuchsia-400/50 transition">
+            5. New Connection (+3.0)
+          </button>
+        </div>
+      </div>
+
+      <!-- Unified Dynamic Form -->
+      <form id="unified-task-form" onsubmit="handleUnifiedSubmit(event)" class="space-y-4">
+        <!-- Common Top Row: Date + Any Staff Member + Auto Outlet/Leader Badge -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 bg-[#070E20]/90 p-3.5 rounded-xl border border-slate-800">
+          <div class="md:col-span-3">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Task Date *</label>
+            <input type="date" id="ut-date" required class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-semibold text-sky-300 mb-1">Select Staff Member (Any Team / Any Outlet) *</label>
+            <select id="ut-staff" onchange="onUnifiedStaffChange()" required class="w-full bg-[#0D162F] border border-sky-500/40 rounded-xl px-3 py-2 text-xs text-white font-semibold focus:border-sky-400 focus:outline-none"></select>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col justify-center">
+            <span class="text-[11px] text-slate-400 mb-1">Assigned Outlet &amp; Team Leader</span>
+            <div id="ut-staff-badge" class="bg-[#0D162F] border border-slate-800 rounded-xl px-3 py-2 text-xs font-semibold text-cyan-300 flex items-center justify-between">
+              <span>—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DYNAMIC SECTION A: RENEWAL TASK -->
+        <div id="ufields-renewal" class="ufields-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Client Username *</label>
+            <input type="text" id="uren-username" placeholder="e.g. ram.thapa_chr" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Mobile Number *</label>
+            <input type="text" id="uren-mobile" placeholder="98XXXXXXXX" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Address / Tole *</label>
+            <input type="text" id="uren-address" placeholder="e.g. Chandrauta Chowk" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Renewal Category *</label>
+            <select id="uren-category" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none">
+              <option value="Upcoming">Upcoming</option>
+              <option value="Inactive">Inactive</option>
+              <option value="Suspended">Suspended (+2.5 pts)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Renewal Outcome Status *</label>
+            <select id="uren-status" onchange="toggleUnifiedRenewalReason()" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none">
+              <option value="Renew Done">Renew Done (+0.5 / +2.5 for Suspended)</option>
+              <option value="Renewal Pending">Renewal Pending (0 Points)</option>
+              <option value="Field Visited but Renewal Not Done by Client">Field Visited but Renewal Not Done by Client (+0.2 Points)</option>
+            </select>
+          </div>
+          <div id="uren-reason-box" class="hidden sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-amber-300 mb-1">Reason (Why client did not renew after visit) *</label>
+            <div class="flex flex-col gap-1.5">
+              <input type="text" id="uren-reason" placeholder="e.g. Due to financial issue" class="w-full bg-[#0D162F] border border-amber-500/50 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setReasonChip('Due to financial issue')" class="px-2 py-0.5 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-[10px] border border-amber-500/30">Due to financial issue</button>
+                <button type="button" onclick="setReasonChip('Client out of station')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]">Client out of station</button>
+                <button type="button" onclick="setReasonChip('Shifting/Disconnect request')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]">Shifting/Disconnect request</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DYNAMIC SECTION B: CLIENT SUPPORT & HUDA -->
+        <div id="ufields-support" class="ufields-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Client Username *</label>
+            <input type="text" id="usup-username" placeholder="e.g. sita.gurung_grs" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Mobile Number *</label>
+            <input type="text" id="usup-mobile" placeholder="98XXXXXXXX" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Address *</label>
+            <input type="text" id="usup-address" placeholder="e.g. Gorusinghe Bazar" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Support / HUDA Type *</label>
+            <select id="usup-type" onchange="toggleSupportExtraFields()" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none">
+              <option value="Loss">Loss (+1.0 Point)</option>
+              <option value="Optical Power Issue">Optical Power Issue (+1.0 Point)</option>
+              <option value="ONU Issue">ONU Issue (+1.0 Point)</option>
+              <option value="HUDA Updated">HUDA Updated (+0.5 Points)</option>
+              <option value="New Connection">New Connection (+2.5 Points)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Status *</label>
+            <select id="usup-status" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none">
+              <option value="Done">Done (Award Points)</option>
+              <option value="Pending">Pending (0 Points)</option>
+            </select>
+          </div>
+          <!-- Dynamic TT ID & GPS fields shown for Loss and Optical Power Issue -->
+          <div id="usup-extra-box" class="hidden sm:col-span-2 lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-indigo-500/10 border border-indigo-400/30 rounded-xl p-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-indigo-300 mb-1">TT ID (Loss / Optical Power Issue)</label>
+              <input type="text" id="usup-ttid" placeholder="e.g. TT-2026-88421" class="w-full bg-[#0D162F] border border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigo-300 mb-1">GPS Location (Lat, Lng)</label>
+              <input type="text" id="usup-gps" placeholder="e.g. 27.6485, 82.8712" class="w-full bg-[#0D162F] border border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-white focus:border-indigo-400 focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- DYNAMIC SECTION C: NETWORK MAINTENANCE -->
+        <div id="ufields-network" class="ufields-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Network Support Type *</label>
+            <select id="unet-type" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none">
+              <option value="DB Down">DB Down (+3.0 Points)</option>
+              <option value="MS Down">MS Down (+5.0 Points)</option>
+              <option value="Port Forward">Port Forward (+2.0 Points)</option>
+              <option value="Power Maintain MS">Power Maintain MS (+5.0 Points)</option>
+              <option value="Client Power Maintain">Client Power Maintain (+3.0 Points)</option>
+              <option value="Jhareko Fiber Uthako">Jhareko Fiber Uthako (+3.0 Points)</option>
+              <option value="Network Trunk Fiber Break">Network Trunk Fiber Break (+6.5 Points)</option>
+              <option value="Pole Shifting">Pole Shifting (+10.0 Points)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Location / Route / DP ID *</label>
+            <input type="text" id="unet-location" placeholder="e.g. Highway DB-14 to Bijaynagar Line" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-cyan-300 mb-1">GPS Location</label>
+            <input type="text" id="unet-gps" placeholder="e.g. 27.6485, 82.8712" class="w-full bg-[#0D162F] border border-cyan-500/40 rounded-xl px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Status *</label>
+            <select id="unet-status" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none">
+              <option value="Done">Done (Award Points)</option>
+              <option value="In Progress">In Progress (0 Points)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- DYNAMIC SECTION D: PENDING COLLECTION -->
+        <div id="ufields-collection" class="ufields-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Client Username *</label>
+            <input type="text" id="ucol-username" placeholder="e.g. krishna.yadav_kng" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Mobile Number *</label>
+            <input type="text" id="ucol-mobile" placeholder="98XXXXXXXX" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Address *</label>
+            <input type="text" id="ucol-address" placeholder="e.g. Krishnanagar Link Gate" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Amount Collected (NPR) *</label>
+            <input type="number" id="ucol-amount" min="1" step="any" placeholder="e.g. 5500" class="w-full bg-[#0D162F] border border-emerald-500/50 rounded-xl px-3 py-2 text-xs text-white font-bold focus:border-emerald-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- DYNAMIC SECTION E: NEW CONNECTION (+3.0 POINTS) -->
+        <div id="ufields-newconnection" class="ufields-panel hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Client Username *</label>
+            <input type="text" id="unc-username" placeholder="e.g. hari.sharma_chr" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Mobile Number *</label>
+            <input type="text" id="unc-mobile" placeholder="98XXXXXXXX" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Address *</label>
+            <input type="text" id="unc-address" placeholder="e.g. Chandrauta Main Chowk" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-fuchsia-300 mb-1">Category *</label>
+            <select id="unc-category" class="w-full bg-[#0D162F] border border-fuchsia-500/40 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none">
+              <option value="New Connection" selected>New Connection</option>
+              <option value="Re-Connection">Re-Connection</option>
+              <option value="Shifting">Shifting</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Goods SN *</label>
+            <input type="text" id="unc-goods-sn" placeholder="e.g. ZTEG-12345678" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Drop Wire Length (m) *</label>
+            <input type="number" id="unc-dropwire" min="1" step="any" placeholder="e.g. 120" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Connection Type *</label>
+            <select id="unc-conntype" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none">
+              <option value="FTTH / Home">FTTH / Home</option>
+              <option value="Corporate">Corporate</option>
+              <option value="SME">SME</option>
+              <option value="Combo">Combo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Status *</label>
+            <select id="unc-status" class="w-full bg-[#0D162F] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-fuchsia-400 focus:outline-none">
+              <option value="Done">Done (+3.0 Points)</option>
+              <option value="Pending">Pending (0 Points)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+          <div id="unified-point-preview" class="text-xs text-slate-300">
+            Points to be credited to selected staff: <strong class="text-amber-400">+0.5 Unified Points</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="ut-cancel-btn" onclick="cancelEditTask()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/60 text-xs font-bold transition">
+              Cancel Edit
+            </button>
+            <button type="submit" id="ut-submit-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-sky-500/25 transition">
+              + Record Task &amp; Credit Unified Points
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 6 Executive KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 scene-3d">
+      <div class="card-3d rounded-2xl p-4 relative overflow-hidden">
+        <span class="text-xs font-semibold text-slate-400">Unified Branch Points</span>
+        <div id="kpi-total-marks" class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1.5 font-display">0.0</div>
+        <p id="kpi-period-label" class="text-[11px] text-slate-400 mt-1">Combined Cross-Team Score</p>
+      </div>
+
+      <div class="card-3d rounded-2xl p-4 relative overflow-hidden">
+        <span class="text-xs font-semibold text-slate-400">Pending Collection (NPR)</span>
+        <div id="kpi-total-collection" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1.5 font-display">Rs. 0</div>
+        <p id="kpi-collection-count" class="text-[11px] text-slate-400 mt-1">0 receipts collected</p>
+      </div>
+
+      <div class="card-3d rounded-2xl p-4 relative overflow-hidden">
+        <span class="text-xs font-semibold text-slate-400">Renewals Done (0.5/task)</span>
+        <div class="flex items-baseline gap-2 mt-1.5">
+          <span id="kpi-renewal-done" class="text-2xl sm:text-3xl font-extrabold text-sky-400 font-display">0</span>
+          <span id="kpi-renewal-marks" class="text-xs font-bold text-sky-300/80">(0.0 pts)</span>
+        </div>
+        <p id="kpi-renewal-breakdown" class="text-[11px] text-slate-400 mt-1">0 Pending • 0 Visited Not Done</p>
+      </div>
+
+      <div class="card-3d rounded-2xl p-4 relative overflow-hidden">
+        <span class="text-xs font-semibold text-slate-400">Support (1.0) &amp; HUDA (0.5)</span>
+        <div class="flex items-baseline gap-2 mt-1.5">
+          <span id="kpi-support-done" class="text-2xl sm:text-3xl font-extrabold text-indigo-400 font-display">0</span>
+          <span id="kpi-support-marks" class="text-xs font-bold text-indigo-300/80">(0.0 pts)</span>
+        </div>
+        <p id="kpi-huda-count" class="text-[11px] text-slate-400 mt-1">0 Support • 0 HUDA Updated</p>
+      </div>
+
+      <div class="card-3d rounded-2xl p-4 relative overflow-hidden">
+        <span class="text-xs font-semibold text-slate-400">Network Ops (2.0–10/task)</span>
+        <div class="flex items-baseline gap-2 mt-1.5">
+          <span id="kpi-network-done" class="text-2xl sm:text-3xl font-extrabold text-cyan-400 font-display">0</span>
+          <span id="kpi-network-marks" class="text-xs font-bold text-cyan-300/80">(0.0 pts)</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1">DB / MS / Trunk / Pole Shifting</p>
+      </div>
+
+      <div class="card-3d rounded-2xl p-4 relative overflow-hidden border-fuchsia-500/25">
+        <span class="text-xs font-semibold text-slate-400">New Connection (3.0/task)</span>
+        <div class="flex items-baseline gap-2 mt-1.5">
+          <span id="kpi-nc-done" class="text-2xl sm:text-3xl font-extrabold text-fuchsia-400 font-display">0</span>
+          <span id="kpi-nc-marks" class="text-xs font-bold text-fuchsia-300/80">(0.0 pts)</span>
+        </div>
+        <p id="kpi-nc-breakdown" class="text-[11px] text-slate-400 mt-1">0 Pending</p>
+      </div>
+    </section>
+
+    <!-- 3D Top 3 Champion Podium + 6 Category Leader Spotlight Cards -->
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 scene-3d">
+      <!-- 3D Podium (7 Cols) -->
+      <div class="xl:col-span-7 card-3d rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="mb-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/35 text-[10px] font-extrabold uppercase tracking-wider">
+              3D Unified Champions
+            </span>
+            <h2 class="font-display text-lg font-extrabold text-white">Top 1st, 2nd &amp; 3rd Performers</h2>
+          </div>
+          <p id="podium-subtitle" class="text-xs text-slate-400 mt-1">
+            Ranked by Unified Total Score across all cross-functional tasks
+          </p>
+        </div>
+
+        <div id="day-winner-banner" class="hidden mb-4 rounded-2xl p-4 bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-amber-500/20 border border-amber-400/60 winner-banner-glow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/60 flex items-center justify-center text-2xl flex-shrink-0">🏆</div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">🎉 Day-Wise 1st Place Champion</div>
+              <div id="day-winner-text" class="font-display text-sm sm:text-base font-extrabold text-white mt-0.5">Congratulations!</div>
+              <div id="day-winner-sub" class="text-[11px] text-amber-100/80"></div>
+            </div>
+          </div>
+          <button type="button" onclick="launchCelebrationConfetti()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/25 transition whitespace-nowrap self-start sm:self-auto">
+            🎊 Celebrate
+          </button>
+        </div>
+
+        <div id="podium-container" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-3 pb-1"></div>
+      </div>
+
+      <!-- 6 Category Spotlight Cards (5 Cols) -->
+      <div class="xl:col-span-5 card-3d rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">Category Leader Spotlights</h2>
+            <p class="text-xs text-slate-400">Highest achievers across all 6 evaluation dimensions</p>
+          </div>
+        </div>
+        <div id="category-leaders-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Executive Charts (Chart.js) + Team Leader Summary Cards -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 scene-3d">
+      <!-- Outlet Chart -->
+      <div class="lg:col-span-7 card-3d rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">Outlet Performance Analytics</h2>
+            <p class="text-xs text-slate-400">Unified Points vs. Collection (NPR) across Chandrauta, Gorusinghe, Krishnanagar &amp; Bijaynagar</p>
+          </div>
+        </div>
+        <div class="h-64 w-full">
+          <canvas id="outletChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Team Leader Group Scorecards -->
+      <div class="lg:col-span-5 card-3d rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">Team Leader Group Rankings</h2>
+          <p class="text-xs text-slate-400 mb-4">Aggregated points &amp; collections under each Team Leader</p>
+          <div id="leader-summary-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Functional Staff Evaluation Matrix Table (Click Row for Staff 360 Modal) -->
+    <section class="card-3d rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">Cross-Functional Staff Evaluation Matrix</h2>
+          <p class="text-xs text-slate-400">Click any staff row to open their <strong class="text-sky-300">Staff 360° Activity Breakdown</strong> across all departments</p>
+        </div>
+        <div class="relative w-full sm:w-72">
+          <input type="text" id="scorecard-search" oninput="renderScorecardTable()" placeholder="Search staff, role, leader or outlet..." class="w-full bg-[#081024] border border-slate-700/80 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#081024] text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <th class="py-3 px-3">Rank</th>
+              <th class="py-3 px-3">Staff Member &amp; Tag</th>
+              <th class="py-3 px-3">Outlet</th>
+              <th class="py-3 px-3">Team Leader</th>
+              <th class="py-3 px-3 text-center">Renewal<br><span class="text-[10px] text-sky-400 font-normal">(0.5/task)</span></th>
+              <th class="py-3 px-3 text-center">Support<br><span class="text-[10px] text-indigo-400 font-normal">(1.0/task)</span></th>
+              <th class="py-3 px-3 text-center">HUDA<br><span class="text-[10px] text-purple-400 font-normal">(0.5/task)</span></th>
+              <th class="py-3 px-3 text-center">Network<br><span class="text-[10px] text-cyan-400 font-normal">(2.0–10)</span></th>
+              <th class="py-3 px-3 text-center">New Conn.<br><span class="text-[10px] text-fuchsia-400 font-normal">(3.0/task)</span></th>
+              <th class="py-3 px-3 text-right">Collection (NPR)</th>
+              <th class="py-3 px-3 text-right">Unified Score</th>
+              <th class="py-3 px-3 w-32">Contribution</th>
+            </tr>
+          </thead>
+          <tbody id="scorecard-tbody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Full Unified Field Activity Log -->
+    <section class="card-3d rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">Unified Field Activity Log</h2>
+          <p class="text-xs text-slate-400">Complete chronological record of all field tasks, network maintenance, collections, new connections &amp; remarks — click Edit to fix any wrong entry</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="log-type-filter" onchange="renderActivityLog()" class="bg-[#081024] border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+            <option value="ALL">All Task Types</option>
+            <option value="renewal">Renewal Tasks</option>
+            <option value="support">Client Support &amp; HUDA</option>
+            <option value="network">Network Maintenance</option>
+            <option value="collection">Pending Collection</option>
+            <option value="newconnection">New Connection</option>
+          </select>
+          <input type="text" id="log-search" oninput="renderActivityLog()" placeholder="Search username, staff, TT ID, GPS..." class="bg-[#081024] border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 w-60" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#081024] text-[11px] uppercase text-slate-400 border-b border-slate-800">
+              <th class="py-2.5 px-3">Date</th>
+              <th class="py-2.5 px-3">Module</th>
+              <th class="py-2.5 px-3">Staff (Role)</th>
+              <th class="py-2.5 px-3">Outlet &amp; Leader</th>
+              <th class="py-2.5 px-3">Client / Route Details</th>
+              <th class="py-2.5 px-3">Task &amp; Status / Meta</th>
+              <th class="py-2.5 px-3 text-right">Points / NPR</th>
+              <th class="py-2.5 px-3 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="unified-log-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Staff 360° Activity Breakdown Modal -->
+  <div id="staff-360-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="card-3d rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-sky-400/40">
+      <div class="px-6 py-4 bg-[#070E20] border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">Cross-Functional Staff 360° Profile</span>
+          <h3 id="m360-title" class="font-display text-lg font-extrabold text-white mt-0.5">Staff Name</h3>
+          <p id="m360-subtitle" class="text-xs text-slate-400">Outlet • Team Leader • Primary Role</p>
+        </div>
+        <button onclick="close360Modal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="m360-body" class="p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Staff & Team Leaders Directory Manager -->
+  <div id="team-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="card-3d rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-sky-400/35">
+      <div class="px-6 py-4 bg-[#070E20] border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-extrabold text-white">Staff &amp; Team Leaders Directory</h3>
+          <p class="text-xs text-slate-400">Add, edit, or delete staff members. Editing a staff member automatically updates their linked field logs.</p>
+        </div>
+        <button onclick="closeTeamModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <form id="staff-form" onsubmit="handleStaffSubmit(event)" class="bg-[#070E20] border border-slate-800 rounded-xl p-4 space-y-3 transition-all">
+          <div id="editing-staff-banner" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-[11px] font-semibold flex items-center justify-between">
+            <span>Editing Staff Member: <strong id="editing-staff-label" class="text-white"></strong></span>
+            <button type="button" onclick="cancelEditStaff()" class="text-amber-300 hover:underline font-bold">Cancel</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Full Name *</label>
+              <input type="text" id="new-staff-name" required placeholder="e.g. Prakash Tharu" class="w-full bg-[#0D162F] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Primary Role Tag *</label>
+              <select id="new-staff-role" class="w-full bg-[#0D162F] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none">
+                <option value="Renewal & Support">Renewal &amp; Support</option>
+                <option value="Network Team">Network Team</option>
+                <option value="Field Executive">Field Executive</option>
+                <option value="Hybrid Multi-Task">Hybrid Multi-Task</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Team Leader *</label>
+              <input type="text" id="new-staff-leader" required placeholder="e.g. Ramesh Adhikari" class="w-full bg-[#0D162F] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Outlet *</label>
+              <select id="new-staff-outlet" class="w-full bg-[#0D162F] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none">
+                <option value="Chandrauta">Chandrauta</option>
+                <option value="Gorusinghe">Gorusinghe</option>
+                <option value="Krishnanagar">Krishnanagar</option>
+                <option value="Bijaynagar">Bijaynagar</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Contact No.</label>
+              <input type="text" id="new-staff-phone" placeholder="98XXXXXXXX" class="w-full bg-[#0D162F] border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-sky-400 focus:outline-none" />
+            </div>
+            <div class="flex gap-1.5">
+              <button type="submit" id="staff-submit-btn" class="flex-1 px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition whitespace-nowrap">
+                + Add Staff
+              </button>
+              <button type="button" id="staff-cancel-btn" onclick="cancelEditStaff()" class="hidden px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-[#070E20] text-[11px] uppercase text-slate-400 border-b border-slate-800">
+                <th class="py-2.5 px-3">Staff Name</th>
+                <th class="py-2.5 px-3">Primary Role Tag</th>
+                <th class="py-2.5 px-3">Team Leader</th>
+                <th class="py-2.5 px-3">Outlet</th>
+                <th class="py-2.5 px-3">Contact</th>
+                <th class="py-2.5 px-3 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="team-directory-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    const STORAGE_KEY = 'subisu_chandrauta_unified_me_v2';
+    const CLOUD_API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+    let cloudSyncTimer = null;
+    let isSyncingCloud = false;
+
+    async function syncFromCloud() {
+      if (!CLOUD_API_URL || CLOUD_API_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      try {
+        const res = await fetch(`${CLOUD_API_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.staff) && Array.isArray(remote.tasks)) {
+          appData = remote;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (_) {}
+          cancelEditTask();
+          cancelEditStaff();
+          populateStaffDropdowns();
+          renderDashboard();
+        }
+      } catch (err) {
+        console.warn('Cloud pull failed, using local cache:', err);
+      }
+    }
+
+    function pushToCloud(snapshot) {
+      if (!CLOUD_API_URL || CLOUD_API_URL.includes('YOUR_DEPLOYMENT_ID')) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(async () => {
+        if (isSyncingCloud) return;
+        isSyncingCloud = true;
+        try {
+          await fetch(CLOUD_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(snapshot)
+          });
+        } catch (err) {
+          console.error('Cloud push failed:', err);
+          showToast('Google Sheet sync failed — check internet/URL.', 'error');
+        } finally {
+          isSyncingCloud = false;
+        }
+      }, 400);
+    }
+
+    const OUTLETS = ['Chandrauta', 'Gorusinghe', 'Krishnanagar', 'Bijaynagar'];
+    const TODAY_DATE = '2026-12-18';
+    const CURRENT_MONTH = '2026-12';
+
+    const NETWORK_POINTS = {
+      'DB Down': 3.0,
+      'MS Down': 5.0,
+      'Port Forward': 2.0,
+      'Power Maintain MS': 5.0,
+      'Client Power Maintain': 3.0,
+      'Jhareko Fiber Uthako': 3.0,
+      'Network Trunk Fiber Break': 6.5,
+      'Pole Shifting': 10.0,
+      'DB Core Break': 2.5
+    };
+
+    function getTaskPoints(task) {
+      if (task.type === 'renewal') {
+        if (task.status === 'Renew Done') {
+          return task.category === 'Suspended' ? 2.5 : 0.5;
+        }
+        if (task.status === 'Field Visited but Renewal Not Done by Client') return 0.2;
+        return 0;
+      }
+      if (task.type === 'support') {
+        if (task.status !== 'Done') return 0;
+        if (task.supportType === 'HUDA Updated') return 0.5;
+        if (task.supportType === 'New Connection') return 2.5;
+        return 1.0;
+      }
+      if (task.type === 'network') {
+        if (task.status !== 'Done') return 0;
+        return NETWORK_POINTS[task.networkType] || 1.0;
+      }
+      if (task.type === 'newconnection') {
+        return task.status === 'Done' ? 3.0 : 0;
+      }
+      return 0; // Collection tracked in NPR
+    }
+
+    function getSampleData() {
+      return {
+        staff: [
+          { id: 's1', name: 'Suresh Chaudhary', role: 'Renewal & Support', leader: 'Ramesh Adhikari', outlet: 'Chandrauta', phone: '9857011223' },
+          { id: 's2', name: 'Anil Tharu', role: 'Field Executive', leader: 'Ramesh Adhikari', outlet: 'Chandrauta', phone: '9847022334' },
+          { id: 's3', name: 'Dipak Pandey', role: 'Network Team', leader: 'Ramesh Adhikari', outlet: 'Chandrauta', phone: '9857033445' },
+          { id: 's4', name: 'Bikram GC', role: 'Renewal & Support', leader: 'Santosh Belbase', outlet: 'Gorusinghe', phone: '9847144556' },
+          { id: 's5', name: 'Nabin Khanal', role: 'Hybrid Multi-Task', leader: 'Santosh Belbase', outlet: 'Gorusinghe', phone: '9867055667' },
+          { id: 's6', name: 'Rajesh Yadav', role: 'Renewal & Support', leader: 'Mahesh Kurmi', outlet: 'Krishnanagar', phone: '9804466778' },
+          { id: 's7', name: 'Santosh Gupta', role: 'Network Team', leader: 'Mahesh Kurmi', outlet: 'Krishnanagar', phone: '9857077889' },
+          { id: 's8', name: 'Prakash BK', role: 'Field Executive', leader: 'Kamal Pokhrel', outlet: 'Bijaynagar', phone: '9867288990' },
+          { id: 's9', name: 'Harihar Banjade', role: 'Network Team', leader: 'Kamal Pokhrel', outlet: 'Bijaynagar', phone: '9847399001' }
+        ],
+        tasks: [
+          { id: 't1', date: '2026-12-18', staffName: 'Suresh Chaudhary', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Renewal & Support', type: 'renewal', username: 'krishna.poudel_chr', mobile: '9847012345', address: 'Chandrauta Bazar', category: 'Upcoming', status: 'Renew Done', reason: '' },
+          { id: 't2', date: '2026-12-18', staffName: 'Suresh Chaudhary', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Renewal & Support', type: 'support', username: 'hotel.highway_chr', mobile: '9857055667', address: 'Highway Line', supportType: 'Loss', ttId: 'TT-2026-1024', gps: '27.6485, 82.8712', status: 'Done' },
+          { id: 't3', date: '2026-12-18', staffName: 'Suresh Chaudhary', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Renewal & Support', type: 'network', networkType: 'DB Down', location: 'Chandrauta Ward-4 DB-09', gps: '27.6491, 82.8730', status: 'Done' },
+          { id: 't4', date: '2026-12-17', staffName: 'Suresh Chaudhary', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Renewal & Support', type: 'collection', username: 'sagar.hotel_chr', mobile: '9857044112', address: 'Chandrauta Main', amount: 9500 },
+          { id: 't5', date: '2026-12-18', staffName: 'Dipak Pandey', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Network Team', type: 'network', networkType: 'Pole Shifting', location: 'Mahendra Highway Sec-2', gps: '27.6510, 82.8688', status: 'Done' },
+          { id: 't6', date: '2026-12-18', staffName: 'Dipak Pandey', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Network Team', type: 'support', username: 'laxmi.traders_chr', mobile: '9847099887', address: 'Purano Bazar', supportType: 'HUDA Updated', status: 'Done' },
+          { id: 't7', date: '2026-12-17', staffName: 'Dipak Pandey', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Network Team', type: 'collection', username: 'lumbini.agro_chr', mobile: '9857019283', address: 'Kharendrapur', amount: 7200 },
+          { id: 't8', date: '2026-12-16', staffName: 'Dipak Pandey', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Network Team', type: 'network', networkType: 'MS Down', location: 'Chandrauta Core MS-02', gps: '27.6472, 82.8705', status: 'Done' },
+          { id: 't9', date: '2026-12-18', staffName: 'Nabin Khanal', outlet: 'Gorusinghe', leader: 'Santosh Belbase', role: 'Hybrid Multi-Task', type: 'renewal', username: 'dinesh.kc_grs', mobile: '9847155432', address: 'Gorusinghe Chowk', category: 'Suspended', status: 'Renew Done', reason: '' },
+          { id: 't10', date: '2026-12-18', staffName: 'Nabin Khanal', outlet: 'Gorusinghe', leader: 'Santosh Belbase', role: 'Hybrid Multi-Task', type: 'support', username: 'shiva.clinic_grs', mobile: '9847111222', address: 'Hospital Road', supportType: 'Optical Power Issue', ttId: 'TT-2026-1055', gps: '27.6690, 83.0355', status: 'Done' },
+          { id: 't11', date: '2026-12-17', staffName: 'Nabin Khanal', outlet: 'Gorusinghe', leader: 'Santosh Belbase', role: 'Hybrid Multi-Task', type: 'collection', username: 'buddha.mart_grs', mobile: '9847200300', address: 'Gorusinghe East', amount: 11500 },
+          { id: 't12', date: '2026-12-16', staffName: 'Nabin Khanal', outlet: 'Gorusinghe', leader: 'Santosh Belbase', role: 'Hybrid Multi-Task', type: 'network', networkType: 'DB Core Break', location: 'Imiliya Junction DB-03', gps: '27.6681, 83.0402', status: 'Done' },
+          { id: 't13', date: '2026-12-18', staffName: 'Anil Tharu', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Field Executive', type: 'renewal', username: 'mira.thapa_chr', mobile: '9857022110', address: 'Kharendrapur', category: 'Inactive', status: 'Field Visited but Renewal Not Done by Client', reason: 'Due to financial issue' },
+          { id: 't14', date: '2026-12-17', staffName: 'Anil Tharu', outlet: 'Chandrauta', leader: 'Ramesh Adhikari', role: 'Field Executive', type: 'renewal', username: 'biraj.rana_chr', mobile: '9847088776', address: 'Shivapur', category: 'Upcoming', status: 'Renew Done', reason: '' },
+          { id: 't15', date: '2026-12-18', staffName: 'Rajesh Yadav', outlet: 'Krishnanagar', leader: 'Mahesh Kurmi', role: 'Renewal & Support', type: 'support', username: 'customs.office_kng', mobile: '9857033441', address: 'Bhansar Road', supportType: 'ONU Issue', status: 'Done' },
+          { id: 't16', date: '2026-12-17', staffName: 'Rajesh Yadav', outlet: 'Krishnanagar', leader: 'Mahesh Kurmi', role: 'Renewal & Support', type: 'collection', username: 'everest.hardware_kng', mobile: '9804499881', address: 'Link Gate', amount: 14200 },
+          { id: 't17', date: '2026-12-18', staffName: 'Santosh Gupta', outlet: 'Krishnanagar', leader: 'Mahesh Kurmi', role: 'Network Team', type: 'network', networkType: 'Network Trunk Fiber Break', location: 'Krishnanagar Border Trunk', gps: '27.5082, 82.7995', status: 'Done' },
+          { id: 't18', date: '2026-12-18', staffName: 'Prakash BK', outlet: 'Bijaynagar', leader: 'Kamal Pokhrel', role: 'Field Executive', type: 'support', username: 'janata.school_bjn', mobile: '9867011992', address: 'Ganeshpur', supportType: 'HUDA Updated', status: 'Done' },
+          { id: 't19', date: '2026-12-17', staffName: 'Harihar Banjade', outlet: 'Bijaynagar', leader: 'Kamal Pokhrel', role: 'Network Team', type: 'network', networkType: 'Pole Shifting', location: 'Bijaynagar Ward-3 Road Expansion', gps: '27.6120, 82.8901', status: 'Done' }
+        ]
+      };
+    }
+
+    let appData = loadData();
+    let reportMode = 'month';
+    let selectedOutlet = 'ALL';
+    let activeUnifiedCategory = 'renewal';
+    let outletChartInstance = null;
+
+    let editingStaffId = null;
+    let editingTaskId = null;
+    let active360StaffName = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error(e);
+      }
+      const initial = getSampleData();
+      saveData(initial);
+      return initial;
+    }
+
+    function saveData(dataObj = appData) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj));
+      } catch (e) {
+        showToast('Storage warning: Could not save to browser storage.', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const style = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+        : 'bg-slate-900/95 border-sky-400/50 text-sky-100';
+      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2.5 ${style}`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-sky-400'}"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function downloadJsonBackup() {
+      try {
+        const payload = {
+          branch: 'Subisu Chandrauta Branch',
+          exportedAt: new Date().toISOString(),
+          staff: appData.staff,
+          tasks: appData.tasks
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `Subisu_Chandrauta_Backup_${dateStamp}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded safely!');
+      } catch (err) {
+        console.error(err);
+        showToast('Could not generate JSON backup.', 'error');
+      }
+    }
+
+    function handleJsonRestore(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.staff) || !Array.isArray(parsed.tasks)) {
+            showToast('Invalid backup file format. Expected staff and tasks arrays.', 'error');
+            return;
+          }
+          appData = { staff: parsed.staff, tasks: parsed.tasks };
+          saveData();
+          cancelEditTask();
+          cancelEditStaff();
+          populateStaffDropdowns();
+          renderDashboard();
+          showToast(`Restored ${parsed.staff.length} staff & ${parsed.tasks.length} field logs!`);
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to parse JSON backup file.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('filter-date').value = TODAY_DATE;
+      document.getElementById('filter-month').value = CURRENT_MONTH;
+      document.getElementById('ut-date').value = TODAY_DATE;
+
+      populateStaffDropdowns();
+      selectUnifiedCategory('renewal');
+      toggleSupportExtraFields();
+      setReportMode('month');
+
+      ['uren-category', 'uren-status', 'usup-type', 'usup-status', 'unet-type', 'unet-status', 'ucol-amount', 'unc-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateUnifiedPointPreview);
+        if (el) el.addEventListener('input', updateUnifiedPointPreview);
+      });
+    });
+
+    function populateStaffDropdowns() {
+      const utStaff = document.getElementById('ut-staff');
+      const prevVal = utStaff.value;
+      utStaff.innerHTML = appData.staff.map(s =>
+        `<option value="${s.id}">${s.name} — [${s.role}] (${s.outlet} • TL: ${s.leader})</option>`
+      ).join('');
+      if (prevVal && appData.staff.some(s => s.id === prevVal)) {
+        utStaff.value = prevVal;
+      }
+      onUnifiedStaffChange();
+
+      const leaderSelect = document.getElementById('filter-leader');
+      const currentVal = leaderSelect.value;
+      const leaders = [...new Set(appData.staff.map(s => s.leader))];
+      leaderSelect.innerHTML = `<option value="ALL">All Team Leaders</option>` +
+        leaders.map(l => `<option value="${l}">${l}</option>`).join('');
+      if (leaders.includes(currentVal)) leaderSelect.value = currentVal;
+    }
+
+    function onUnifiedStaffChange() {
+      const staffId = document.getElementById('ut-staff').value;
+      const st = appData.staff.find(s => s.id === staffId);
+      const badge = document.getElementById('ut-staff-badge');
+      if (st) {
+        badge.innerHTML = `<span>${st.outlet} Outlet</span><span class="text-sky-300">TL: ${st.leader}</span>`;
+      } else {
+        badge.innerHTML = `<span>—</span>`;
+      }
+    }
+
+    function selectUnifiedCategory(cat) {
+      activeUnifiedCategory = cat;
+      ['renewal', 'support', 'network', 'collection', 'newconnection'].forEach(c => {
+        const btn = document.getElementById(`ucat-${c}`);
+        const panel = document.getElementById(`ufields-${c}`);
+        if (!btn || !panel) return;
+        if (c === cat) {
+          btn.className = 'ucat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white shadow-lg shadow-sky-500/25 transition';
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = 'ucat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/80 hover:border-sky-400/50 transition';
+          panel.classList.add('hidden');
+        }
+      });
+      if (cat === 'support') toggleSupportExtraFields();
+      updateUnifiedPointPreview();
+    }
+
+    function toggleSupportExtraFields() {
+      const type = document.getElementById('usup-type').value;
+      const box = document.getElementById('usup-extra-box');
+      if (!box) return;
+      if (type === 'Loss' || type === 'Optical Power Issue') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('usup-ttid').value = '';
+        document.getElementById('usup-gps').value = '';
+      }
+    }
+
+    function toggleUnifiedRenewalReason() {
+      const st = document.getElementById('uren-status').value;
+      const box = document.getElementById('uren-reason-box');
+      if (st === 'Field Visited but Renewal Not Done by Client') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('uren-reason').value = '';
+      }
+      updateUnifiedPointPreview();
+    }
+
+    function setReasonChip(text) {
+      document.getElementById('uren-reason').value = text;
+    }
+
+    function updateUnifiedPointPreview() {
+      const preview = document.getElementById('unified-point-preview');
+      if (activeUnifiedCategory === 'renewal') {
+        const cat = document.getElementById('uren-category').value;
+        const st = document.getElementById('uren-status').value;
+        const pts = st === 'Renew Done'
+          ? (cat === 'Suspended' ? 2.5 : 0.5)
+          : (st === 'Field Visited but Renewal Not Done by Client' ? 0.2 : 0);
+        preview.innerHTML = `Unified Credit: <strong class="text-amber-400">+${pts.toFixed(1)} Points</strong> (${cat} — added to staff's total score)`;
+      } else if (activeUnifiedCategory === 'support') {
+        const type = document.getElementById('usup-type').value;
+        const st = document.getElementById('usup-status').value;
+        const pts = st !== 'Done' ? 0 : (type === 'HUDA Updated' ? 0.5 : (type === 'New Connection' ? 2.5 : 1.0));
+        preview.innerHTML = `Unified Credit: <strong class="text-amber-400">+${pts.toFixed(1)} Points</strong> (${type})`;
+      } else if (activeUnifiedCategory === 'network') {
+        const type = document.getElementById('unet-type').value;
+        const st = document.getElementById('unet-status').value;
+        const pts = st !== 'Done' ? 0 : (NETWORK_POINTS[type] || 1.0);
+        preview.innerHTML = `Unified Credit: <strong class="text-amber-400">+${pts.toFixed(1)} Points</strong> (${type})`;
+      } else if (activeUnifiedCategory === 'collection') {
+        const amt = Number(document.getElementById('ucol-amount').value) || 0;
+        preview.innerHTML = `Unified Collection Credit: <strong class="text-emerald-400">NPR ${amt.toLocaleString()}</strong>`;
+      } else if (activeUnifiedCategory === 'newconnection') {
+        const st = document.getElementById('unc-status').value;
+        const pts = st === 'Done' ? 3.0 : 0;
+        preview.innerHTML = `Unified Credit: <strong class="text-fuchsia-400">+${pts.toFixed(1)} Points</strong> (New Connection)`;
+      }
+    }
+
+    function clearTaskFormInputs() {
+      ['uren-username', 'uren-mobile', 'uren-address', 'uren-reason',
+       'usup-username', 'usup-mobile', 'usup-address', 'usup-ttid', 'usup-gps',
+       'unet-location', 'unet-gps',
+       'ucol-username', 'ucol-mobile', 'ucol-address', 'ucol-amount',
+       'unc-username', 'unc-mobile', 'unc-address', 'unc-goods-sn', 'unc-dropwire'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const uncCat = document.getElementById('unc-category');
+      if (uncCat) uncCat.value = 'New Connection';
+      const uncStatus = document.getElementById('unc-status');
+      if (uncStatus) uncStatus.value = 'Done';
+      toggleUnifiedRenewalReason();
+      toggleSupportExtraFields();
+    }
+
+    function startEditTask(taskId) {
+      const task = appData.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      close360Modal();
+
+      editingTaskId = task.id;
+      document.getElementById('ut-date').value = task.date || TODAY_DATE;
+
+      let matchedStaff = appData.staff.find(s => s.id === task.staffId) ||
+                         appData.staff.find(s => s.name === task.staffName);
+      if (matchedStaff) {
+        document.getElementById('ut-staff').value = matchedStaff.id;
+        onUnifiedStaffChange();
+      }
+
+      selectUnifiedCategory(task.type);
+
+      if (task.type === 'renewal') {
+        document.getElementById('uren-username').value = task.username || '';
+        document.getElementById('uren-mobile').value = task.mobile || '';
+        document.getElementById('uren-address').value = task.address || '';
+        document.getElementById('uren-category').value = task.category || 'Upcoming';
+        document.getElementById('uren-status').value = task.status || 'Renew Done';
+        toggleUnifiedRenewalReason();
+        document.getElementById('uren-reason').value = task.reason || '';
+      } else if (task.type === 'support') {
+        document.getElementById('usup-username').value = task.username || '';
+        document.getElementById('usup-mobile').value = task.mobile || '';
+        document.getElementById('usup-address').value = task.address || '';
+        document.getElementById('usup-type').value = task.supportType || 'Loss';
+        document.getElementById('usup-status').value = task.status || 'Done';
+        toggleSupportExtraFields();
+        document.getElementById('usup-ttid').value = task.ttId || '';
+        document.getElementById('usup-gps').value = task.gps || '';
+      } else if (task.type === 'network') {
+        document.getElementById('unet-type').value = task.networkType || 'DB Down';
+        document.getElementById('unet-location').value = task.location || '';
+        document.getElementById('unet-gps').value = task.gps || '';
+        document.getElementById('unet-status').value = task.status || 'Done';
+      } else if (task.type === 'collection') {
+        document.getElementById('ucol-username').value = task.username || '';
+        document.getElementById('ucol-mobile').value = task.mobile || '';
+        document.getElementById('ucol-address').value = task.address || '';
+        document.getElementById('ucol-amount').value = task.amount || '';
+      } else if (task.type === 'newconnection') {
+        document.getElementById('unc-username').value = task.username || '';
+        document.getElementById('unc-mobile').value = task.mobile || '';
+        document.getElementById('unc-address').value = task.address || '';
+        document.getElementById('unc-category').value = task.category || 'New Connection';
+        document.getElementById('unc-goods-sn').value = task.goodsSn || '';
+        document.getElementById('unc-dropwire').value = task.dropWireLength || '';
+        document.getElementById('unc-conntype').value = task.connectionType || 'FTTH / Home';
+        document.getElementById('unc-status').value = task.status || 'Done';
+      }
+
+      updateUnifiedPointPreview();
+
+      const section = document.getElementById('entry-console-section');
+      section.classList.add('editing-highlight');
+      document.getElementById('editing-task-banner').classList.remove('hidden');
+      document.getElementById('editing-task-label').textContent =
+        `${task.type.toUpperCase()} • ${task.username || task.location || ''} (${task.staffName} on ${task.date})`;
+      const submitBtn = document.getElementById('ut-submit-btn');
+      submitBtn.textContent = 'Update Saved Task';
+      submitBtn.className = 'px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/25 transition';
+      document.getElementById('ut-cancel-btn').classList.remove('hidden');
+
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast('Task loaded into form. Edit fields and click "Update Saved Task".');
+    }
+
+    function cancelEditTask() {
+      editingTaskId = null;
+      const section = document.getElementById('entry-console-section');
+      section.classList.remove('editing-highlight');
+      document.getElementById('editing-task-banner').classList.add('hidden');
+      document.getElementById('editing-task-label').textContent = '';
+
+      const submitBtn = document.getElementById('ut-submit-btn');
+      submitBtn.textContent = '+ Record Task & Credit Unified Points';
+      submitBtn.className = 'px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-extrabold shadow-lg shadow-sky-500/25 transition';
+      document.getElementById('ut-cancel-btn').classList.add('hidden');
+
+      clearTaskFormInputs();
+      updateUnifiedPointPreview();
+    }
+
+    function handleUnifiedSubmit(e) {
+      e.preventDefault();
+      const date = document.getElementById('ut-date').value;
+      const staffId = document.getElementById('ut-staff').value;
+      const st = appData.staff.find(s => s.id === staffId);
+      if (!st) {
+        showToast('Please select a valid staff member.', 'error');
+        return;
+      }
+
+      const taskObj = {
+        id: editingTaskId ? editingTaskId : ('t_' + Date.now()),
+        date,
+        staffId: st.id,
+        staffName: st.name,
+        outlet: st.outlet,
+        leader: st.leader,
+        role: st.role,
+        type: activeUnifiedCategory
+      };
+
+      if (activeUnifiedCategory === 'renewal') {
+        const username = document.getElementById('uren-username').value.trim();
+        const mobile = document.getElementById('uren-mobile').value.trim();
+        const address = document.getElementById('uren-address').value.trim();
+        const category = document.getElementById('uren-category').value;
+        const status = document.getElementById('uren-status').value;
+        const reason = document.getElementById('uren-reason').value.trim();
+
+        if (!username || !mobile || !address) {
+          showToast('Please fill Client Username, Mobile & Address.', 'error');
+          return;
+        }
+        if (status === 'Field Visited but Renewal Not Done by Client' && !reason) {
+          showToast('Please enter the reason why client did not renew after visit.', 'error');
+          return;
+        }
+        Object.assign(taskObj, { username, mobile, address, category, status, reason });
+      } else if (activeUnifiedCategory === 'support') {
+        const username = document.getElementById('usup-username').value.trim();
+        const mobile = document.getElementById('usup-mobile').value.trim();
+        const address = document.getElementById('usup-address').value.trim();
+        const supportType = document.getElementById('usup-type').value;
+        const status = document.getElementById('usup-status').value;
+        const ttId = (supportType === 'Loss' || supportType === 'Optical Power Issue')
+          ? document.getElementById('usup-ttid').value.trim() : '';
+        const gps = (supportType === 'Loss' || supportType === 'Optical Power Issue')
+          ? document.getElementById('usup-gps').value.trim() : '';
+
+        if (!username || !mobile || !address) {
+          showToast('Please fill Client Username, Mobile & Address.', 'error');
+          return;
+        }
+        Object.assign(taskObj, { username, mobile, address, supportType, status, ttId, gps });
+      } else if (activeUnifiedCategory === 'network') {
+        const networkType = document.getElementById('unet-type').value;
+        const location = document.getElementById('unet-location').value.trim();
+        const gps = document.getElementById('unet-gps').value.trim();
+        const status = document.getElementById('unet-status').value;
+
+        if (!location) {
+          showToast('Please enter Network Location / Route / DP ID.', 'error');
+          return;
+        }
+        Object.assign(taskObj, { networkType, location, gps, status });
+      } else if (activeUnifiedCategory === 'collection') {
+        const username = document.getElementById('ucol-username').value.trim();
+        const mobile = document.getElementById('ucol-mobile').value.trim();
+        const address = document.getElementById('ucol-address').value.trim();
+        const amount = parseFloat(document.getElementById('ucol-amount').value) || 0;
+
+        if (!username || !mobile || !address || amount <= 0) {
+          showToast('Please fill all collection fields with a valid NPR amount.', 'error');
+          return;
+        }
+        Object.assign(taskObj, { username, mobile, address, amount });
+      } else if (activeUnifiedCategory === 'newconnection') {
+        const username = document.getElementById('unc-username').value.trim();
+        const mobile = document.getElementById('unc-mobile').value.trim();
+        const address = document.getElementById('unc-address').value.trim();
+        const category = document.getElementById('unc-category').value;
+        const goodsSn = document.getElementById('unc-goods-sn').value.trim();
+        const dropWireLength = document.getElementById('unc-dropwire').value.trim();
+        const connectionType = document.getElementById('unc-conntype').value;
+        const status = document.getElementById('unc-status').value;
+
+        if (!username || !mobile || !address || !goodsSn || !dropWireLength) {
+          showToast('Please fill Client Username, Mobile, Address, Goods SN & Drop Wire Length.', 'error');
+          return;
+        }
+        Object.assign(taskObj, { username, mobile, address, category, goodsSn, dropWireLength, connectionType, status });
+      }
+
+      if (editingTaskId) {
+        const idx = appData.tasks.findIndex(t => t.id === editingTaskId);
+        if (idx !== -1) {
+          appData.tasks[idx] = taskObj;
+        } else {
+          appData.tasks.unshift(taskObj);
+        }
+        saveData();
+        cancelEditTask();
+        renderDashboard();
+        showToast(`Saved task updated for ${st.name}!`);
+      } else {
+        appData.tasks.unshift(taskObj);
+        saveData();
+        clearTaskFormInputs();
+        renderDashboard();
+
+        const pts = getTaskPoints(taskObj);
+        if (taskObj.type === 'collection') {
+          showToast(`NPR ${taskObj.amount.toLocaleString()} credited to ${st.name}!`);
+        } else {
+          showToast(`+${pts.toFixed(1)} Unified Points credited to ${st.name}!`);
+        }
+      }
+    }
+
+    function setReportMode(mode) {
+      reportMode = mode;
+      ['day', 'month', 'all'].forEach(m => {
+        const btn = document.getElementById(`mode-${m}`);
+        btn.className = m === mode
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-white shadow'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      });
+      document.getElementById('picker-day-wrap').classList.toggle('hidden', mode !== 'day');
+      document.getElementById('picker-month-wrap').classList.toggle('hidden', mode !== 'month');
+      renderDashboard();
+    }
+
+    function setOutletFilter(outlet) {
+      selectedOutlet = outlet;
+      document.querySelectorAll('.outlet-pill').forEach(btn => {
+        const active = btn.getAttribute('data-outlet') === outlet;
+        btn.className = active
+          ? 'outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/20'
+          : 'outlet-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#081024] text-slate-300 border border-slate-700/70 hover:border-sky-500/40';
+      });
+      renderDashboard();
+    }
+
+    function getFilteredTasks(ignoreOutlet = false, ignoreLeader = false) {
+      const dayVal = document.getElementById('filter-date').value;
+      const monthVal = document.getElementById('filter-month').value;
+      const leaderVal = document.getElementById('filter-leader').value;
+
+      return appData.tasks.filter(t => {
+        if (!ignoreOutlet && selectedOutlet !== 'ALL' && t.outlet !== selectedOutlet) return false;
+        if (!ignoreLeader && leaderVal !== 'ALL' && t.leader !== leaderVal) return false;
+        if (reportMode === 'day' && dayVal && t.date !== dayVal) return false;
+        if (reportMode === 'month' && monthVal && (!t.date || !t.date.startsWith(monthVal))) return false;
+        return true;
+      });
+    }
+
+    function computeUnifiedStaffStats(ignoreOutlet = false, ignoreLeader = false) {
+      const tasks = getFilteredTasks(ignoreOutlet, ignoreLeader);
+      const leaderVal = document.getElementById('filter-leader').value;
+      const map = new Map();
+
+      appData.staff.forEach(s => {
+        if (!ignoreOutlet && selectedOutlet !== 'ALL' && s.outlet !== selectedOutlet) return;
+        if (!ignoreLeader && leaderVal !== 'ALL' && s.leader !== leaderVal) return;
+
+        map.set(s.name, {
+          id: s.id,
+          name: s.name,
+          role: s.role,
+          leader: s.leader,
+          outlet: s.outlet,
+          phone: s.phone || '',
+          renDone: 0,
+          renUpcoming: 0,
+          renInactive: 0,
+          renSuspended: 0,
+          renPts: 0,
+          supDone: 0,
+          supPts: 0,
+          hudaDone: 0,
+          hudaPts: 0,
+          netDone: 0,
+          netPts: 0,
+          ncDone: 0,
+          ncPts: 0,
+          colAmount: 0,
+          colCount: 0,
+          unifiedPoints: 0,
+          tasks: []
+        });
+      });
+
+      tasks.forEach(t => {
+        if (!map.has(t.staffName)) {
+          map.set(t.staffName, {
+            id: t.staffId || t.staffName,
+            name: t.staffName,
+            role: t.role || 'Field Staff',
+            leader: t.leader || 'Branch Supervisor',
+            outlet: t.outlet || 'Chandrauta',
+            phone: '',
+            renDone: 0, renUpcoming: 0, renInactive: 0, renSuspended: 0, renPts: 0,
+            supDone: 0, supPts: 0,
+            hudaDone: 0, hudaPts: 0,
+            netDone: 0, netPts: 0,
+            ncDone: 0, ncPts: 0,
+            colAmount: 0, colCount: 0,
+            unifiedPoints: 0,
+            tasks: []
+          });
+        }
+        const rec = map.get(t.staffName);
+        rec.tasks.push(t);
+        const pts = getTaskPoints(t);
+
+        if (t.type === 'renewal') {
+          rec.renPts += pts;
+          if (t.status === 'Renew Done') {
+            rec.renDone += 1;
+            if (t.category === 'Upcoming') rec.renUpcoming += 1;
+            if (t.category === 'Inactive') rec.renInactive += 1;
+            if (t.category === 'Suspended') rec.renSuspended += 1;
+          }
+        } else if (t.type === 'support' && t.status === 'Done') {
+          if (t.supportType === 'HUDA Updated') {
+            rec.hudaDone += 1;
+            rec.hudaPts += pts;
+          } else {
+            rec.supDone += 1;
+            rec.supPts += pts;
+          }
+        } else if (t.type === 'network' && t.status === 'Done') {
+          rec.netDone += 1;
+          rec.netPts += pts;
+        } else if (t.type === 'newconnection' && t.status === 'Done') {
+          rec.ncDone += 1;
+          rec.ncPts += pts;
+        } else if (t.type === 'collection') {
+          rec.colAmount += Number(t.amount) || 0;
+          rec.colCount += 1;
+        }
+      });
+
+      const list = Array.from(map.values()).map(r => {
+        r.unifiedPoints = Number((r.renPts + r.supPts + r.hudaPts + r.netPts + r.ncPts).toFixed(2));
+        return r;
+      });
+
+      list.sort((a, b) => b.unifiedPoints - a.unifiedPoints || b.colAmount - a.colAmount);
+      return list;
+    }
+
+    let cachedStaffStats = [];
+    let lastCelebratedKey = '';
+
+    function launchCelebrationConfetti() {
+      const colors = ['#FBBF24', '#38BDF8', '#34D399', '#A78BFA', '#FB7185', '#FFFFFF'];
+      for (let i = 0; i < 48; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (2.1 + Math.random() * 2.1) + 's';
+        piece.style.animationDelay = (Math.random() * 0.6) + 's';
+        piece.style.width = (6 + Math.random() * 6) + 'px';
+        piece.style.height = (10 + Math.random() * 8) + 'px';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4800);
+      }
+    }
+
+    function updateDayWinnerCelebration(staffStats) {
+      const banner = document.getElementById('day-winner-banner');
+      if (!banner) return;
+      const top = staffStats && staffStats.length > 0 ? staffStats[0] : null;
+      if (reportMode === 'day' && top && top.unifiedPoints > 0) {
+        const dayVal = document.getElementById('filter-date').value;
+        document.getElementById('day-winner-text').textContent = `Congratulations, ${top.name}! 🥇`;
+        document.getElementById('day-winner-sub').textContent =
+          `1st Place on ${dayVal} • ${top.unifiedPoints.toFixed(1)} Unified Points • ${top.outlet} (TL: ${top.leader})`;
+        banner.classList.remove('hidden');
+
+        const key = `${dayVal}_${top.name}_${top.unifiedPoints.toFixed(1)}`;
+        if (key !== lastCelebratedKey) {
+          lastCelebratedKey = key;
+          launchCelebrationConfetti();
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderDashboard() {
+      const tasks = getFilteredTasks(false, false);
+      const staffStats = computeUnifiedStaffStats(false, false);
+      cachedStaffStats = staffStats;
+
+      const periodText = reportMode === 'day'
+        ? `Date: ${document.getElementById('filter-date').value}`
+        : reportMode === 'month'
+          ? `Month: ${document.getElementById('filter-month').value}`
+          : 'All-Time Cumulative';
+      const outletText = selectedOutlet === 'ALL' ? 'All Outlets' : selectedOutlet;
+
+      document.getElementById('kpi-period-label').textContent = `${periodText} • ${outletText}`;
+      document.getElementById('podium-subtitle').textContent = `Top 1st, 2nd & 3rd Unified Performers (${periodText} • ${outletText})`;
+
+      const totalPts = staffStats.reduce((sum, s) => sum + s.unifiedPoints, 0);
+      const totalCol = tasks.filter(t => t.type === 'collection').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+      const colCount = tasks.filter(t => t.type === 'collection').length;
+
+      const renTasks = tasks.filter(t => t.type === 'renewal');
+      const renDone = renTasks.filter(t => t.status === 'Renew Done').length;
+      const renPending = renTasks.filter(t => t.status === 'Renewal Pending').length;
+      const renVisited = renTasks.filter(t => t.status === 'Field Visited but Renewal Not Done by Client').length;
+
+      const supDone = tasks.filter(t => t.type === 'support' && t.status === 'Done' && t.supportType !== 'HUDA Updated').length;
+      const hudaDone = tasks.filter(t => t.type === 'support' && t.status === 'Done' && t.supportType === 'HUDA Updated').length;
+      const supTotalPts = tasks.filter(t => t.type === 'support').reduce((sum, t) => sum + getTaskPoints(t), 0);
+
+      const netDone = tasks.filter(t => t.type === 'network' && t.status === 'Done').length;
+      const netPts = tasks.filter(t => t.type === 'network').reduce((sum, t) => sum + getTaskPoints(t), 0);
+
+      const ncTasks = tasks.filter(t => t.type === 'newconnection');
+      const ncDone = ncTasks.filter(t => t.status === 'Done').length;
+      const ncPending = ncTasks.filter(t => t.status !== 'Done').length;
+      const ncPts = ncTasks.reduce((sum, t) => sum + getTaskPoints(t), 0);
+
+      document.getElementById('kpi-total-marks').textContent = totalPts.toFixed(1);
+      document.getElementById('kpi-total-collection').textContent = `Rs. ${totalCol.toLocaleString()}`;
+      document.getElementById('kpi-collection-count').textContent = `${colCount} collection receipts`;
+
+      document.getElementById('kpi-renewal-done').textContent = renDone;
+      const renTotalPts = renTasks.reduce((sum, t) => sum + getTaskPoints(t), 0);
+      document.getElementById('kpi-renewal-marks').textContent = `(${renTotalPts.toFixed(1)} pts)`;
+      document.getElementById('kpi-renewal-breakdown').textContent = `${renPending} Pending • ${renVisited} Visited Not Done`;
+
+      document.getElementById('kpi-support-done').textContent = supDone + hudaDone;
+      document.getElementById('kpi-support-marks').textContent = `(${supTotalPts.toFixed(1)} pts)`;
+      document.getElementById('kpi-huda-count').textContent = `${supDone} Support (1.0) • ${hudaDone} HUDA (0.5)`;
+
+      document.getElementById('kpi-network-done').textContent = netDone;
+      document.getElementById('kpi-network-marks').textContent = `(${netPts.toFixed(1)} pts)`;
+
+      document.getElementById('kpi-nc-done').textContent = ncDone;
+      document.getElementById('kpi-nc-marks').textContent = `(${ncPts.toFixed(1)} pts)`;
+      document.getElementById('kpi-nc-breakdown').textContent = `${ncPending} Pending`;
+
+      updateDayWinnerCelebration(staffStats);
+      renderPodium(staffStats);
+      renderCategorySpotlights(staffStats);
+      renderOutletChart();
+      renderTeamLeaderSummary(staffStats);
+      renderScorecardTable(staffStats);
+      renderActivityLog(tasks);
+    }
+
+    function renderPodium(staffStats) {
+      const container = document.getElementById('podium-container');
+      const top3 = staffStats.slice(0, 3);
+      if (top3.length === 0) {
+        container.innerHTML = `<div class="col-span-3 text-center py-8 text-xs text-slate-500">No staff data in selected filter.</div>`;
+        return;
+      }
+
+      const slots = [
+        { data: top3[1], rank: 2, badge: 'bg-slate-300 text-slate-950', style: 'podium-silver', height: 'sm:min-h-[225px]', icon: '🥈' },
+        { data: top3[0], rank: 1, badge: 'bg-amber-400 text-slate-950', style: 'podium-gold', height: 'sm:min-h-[265px]', icon: '🥇' },
+        { data: top3[2], rank: 3, badge: 'bg-amber-600 text-white', style: 'podium-bronze', height: 'sm:min-h-[205px]', icon: '🥉' }
+      ];
+
+      container.innerHTML = slots.map(slot => {
+        if (!slot.data) {
+          return `<div class="rounded-2xl border border-slate-800 bg-slate-900/30 p-4 text-center text-xs text-slate-500">Rank #${slot.rank} Open</div>`;
+        }
+        const m = slot.data;
+        const safeName = m.name.replace(/'/g, "\\'");
+        return `
+          <div onclick="open360Modal('${safeName}')" class="cursor-pointer ${slot.style} ${slot.height} rounded-2xl p-4 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-1.5">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${slot.badge}">
+                  ${slot.rank === 1 ? '1st Place' : slot.rank === 2 ? '2nd Place' : '3rd Place'}
+                </span>
+                <span class="text-xl">${slot.icon}</span>
+              </div>
+              <h3 class="font-display text-sm sm:text-base font-extrabold text-white leading-tight">${m.name}</h3>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded bg-white/10 text-[10px] text-sky-200 font-semibold">${m.role}</span>
+              <p class="text-[11px] text-slate-300 mt-1">${m.outlet} • <span class="text-slate-400">TL: ${m.leader}</span></p>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-white/10">
+              <div class="flex items-baseline justify-between">
+                <span class="text-[10px] uppercase tracking-wider text-slate-300">Unified Score</span>
+                <span class="font-display text-2xl font-extrabold text-white">${m.unifiedPoints.toFixed(1)} <span class="text-[11px] font-normal text-slate-300">pts</span></span>
+              </div>
+              <div class="mt-2 bg-black/35 rounded-lg p-2 text-[10px] text-slate-200 leading-relaxed font-medium">
+                Ren: <strong class="text-sky-300">${m.renPts.toFixed(1)}</strong> |
+                Sup: <strong class="text-indigo-300">${m.supPts.toFixed(1)}</strong> |
+                HUDA: <strong class="text-purple-300">${m.hudaPts.toFixed(1)}</strong> |
+                Net: <strong class="text-cyan-300">${m.netPts.toFixed(1)}</strong> |
+                NC: <strong class="text-fuchsia-300">${m.ncPts.toFixed(1)}</strong>
+                <div class="text-emerald-300 font-bold mt-0.5">Col: NPR ${m.colAmount.toLocaleString()}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCategorySpotlights(staffStats) {
+      const container = document.getElementById('category-leaders-list');
+      if (staffStats.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">No activity recorded.</p>`;
+        return;
+      }
+
+      const bestUnified = [...staffStats].sort((a, b) => b.unifiedPoints - a.unifiedPoints)[0];
+      const bestCol = [...staffStats].sort((a, b) => b.colAmount - a.colAmount)[0];
+      const bestSup = [...staffStats].sort((a, b) => b.supDone - a.supDone || b.supPts - a.supPts)[0];
+      const bestHuda = [...staffStats].sort((a, b) => b.hudaDone - a.hudaDone)[0];
+      const bestNet = [...staffStats].sort((a, b) => b.netPts - a.netPts || b.netDone - a.netDone)[0];
+      const bestRen = [...staffStats].sort((a, b) => b.renDone - a.renDone)[0];
+
+      const cards = [
+        { title: '1. Highest Unified Points (MVP)', staff: bestUnified && bestUnified.unifiedPoints > 0 ? bestUnified : null, val: bestUnified ? `${bestUnified.unifiedPoints.toFixed(1)} pts` : '—', sub: 'All Cross-Team Tasks Combined', color: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
+        { title: '2. Highest Collection (NPR)', staff: bestCol && bestCol.colAmount > 0 ? bestCol : null, val: bestCol ? `Rs. ${bestCol.colAmount.toLocaleString()}` : '—', sub: bestCol ? `${bestCol.colCount} receipts` : '', color: 'border-emerald-500/35 bg-emerald-500/5 text-emerald-300' },
+        { title: '3. Highest Support Done', staff: bestSup && bestSup.supDone > 0 ? bestSup : null, val: bestSup ? `${bestSup.supDone} Done (${bestSup.supPts.toFixed(1)} pts)` : '—', sub: 'Loss / Optical / ONU', color: 'border-indigo-500/35 bg-indigo-500/5 text-indigo-300' },
+        { title: '4. Highest HUDA Updates', staff: bestHuda && bestHuda.hudaDone > 0 ? bestHuda : null, val: bestHuda ? `${bestHuda.hudaDone} Updates (${bestHuda.hudaPts.toFixed(1)} pts)` : '—', sub: '+0.5 pts per HUDA', color: 'border-purple-500/35 bg-purple-500/5 text-purple-300' },
+        { title: '5. Highest Network Work Done', staff: bestNet && bestNet.netPts > 0 ? bestNet : null, val: bestNet ? `${bestNet.netPts.toFixed(1)} pts (${bestNet.netDone} ops)` : '—', sub: 'DB / MS / Trunk / Pole', color: 'border-cyan-500/35 bg-cyan-500/5 text-cyan-300' },
+        { title: '6. Highest Renewal (Up/In/Susp)', staff: bestRen && bestRen.renDone > 0 ? bestRen : null, val: bestRen ? `${bestRen.renDone} Done (${bestRen.renPts.toFixed(1)} pts)` : '—', sub: bestRen ? `Up:${bestRen.renUpcoming} In:${bestRen.renInactive} Su:${bestRen.renSuspended}` : '', color: 'border-sky-500/35 bg-sky-500/5 text-sky-300' }
+      ];
+
+      container.innerHTML = cards.map(c => {
+        const safeName = c.staff ? c.staff.name.replace(/'/g, "\\'") : '';
+        return `
+        <div ${c.staff ? `onclick="open360Modal('${safeName}')"` : ''} class="${c.staff ? 'cursor-pointer hover:brightness-110' : ''} rounded-xl border ${c.color} px-3.5 py-2.5 flex items-center justify-between gap-2 transition">
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider opacity-90">${c.title}</div>
+            ${c.staff
+              ? `<div class="text-xs font-extrabold text-white truncate">${c.staff.name} <span class="font-normal text-slate-400">(${c.staff.outlet})</span></div>`
+              : `<div class="text-xs text-slate-500">No entries yet</div>`
+            }
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="text-xs font-extrabold text-white">${c.staff ? c.val : '—'}</div>
+            <div class="text-[10px] text-slate-400">${c.staff ? c.sub : ''}</div>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function renderOutletChart() {
+      const ctx = document.getElementById('outletChart');
+      if (!ctx) return;
+
+      const allTasks = getFilteredTasks(true, false);
+      const ptsData = OUTLETS.map(o => {
+        const subset = allTasks.filter(t => t.outlet === o);
+        return Number(subset.reduce((sum, t) => sum + getTaskPoints(t), 0).toFixed(1));
+      });
+      const colData = OUTLETS.map(o => {
+        const subset = allTasks.filter(t => t.outlet === o && t.type === 'collection');
+        return Number((subset.reduce((sum, t) => sum + (Number(t.amount) || 0), 0) / 1000).toFixed(1));
+      });
+
+      if (outletChartInstance) {
+        outletChartInstance.destroy();
+      }
+
+      outletChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: OUTLETS,
+          datasets: [
+            {
+              label: 'Unified Points',
+              data: ptsData,
+              backgroundColor: 'rgba(14, 165, 233, 0.85)',
+              borderColor: '#38BDF8',
+              borderWidth: 1,
+              borderRadius: 8
+            },
+            {
+              label: 'Collection (Rs. in Thousands)',
+              data: colData,
+              backgroundColor: 'rgba(16, 185, 129, 0.80)',
+              borderColor: '#34D399',
+              borderWidth: 1,
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#CBD5E1', font: { size: 11, family: 'Inter' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94A3B8', font: { weight: '600' } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148,163,184,0.08)' }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    function renderTeamLeaderSummary(staffStats) {
+      const container = document.getElementById('leader-summary-list');
+      const leaderMap = new Map();
+
+      staffStats.forEach(s => {
+        if (!leaderMap.has(s.leader)) {
+          leaderMap.set(s.leader, { leader: s.leader, outlet: s.outlet, members: 0, points: 0, collection: 0 });
+        }
+        const entry = leaderMap.get(s.leader);
+        entry.members += 1;
+        entry.points = Number((entry.points + s.unifiedPoints).toFixed(1));
+        entry.collection += s.colAmount;
+      });
+
+      const leaders = Array.from(leaderMap.values()).sort((a, b) => b.points - a.points);
+      if (leaders.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500">No Team Leader data available.</p>`;
+        return;
+      }
+
+      const maxPts = Math.max(1, ...leaders.map(l => l.points));
+      container.innerHTML = leaders.map((l, idx) => {
+        const pct = Math.round((l.points / maxPts) * 100);
+        return `
+          <div class="bg-[#081024] border border-slate-800 rounded-xl p-3">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div>
+                <span class="font-extrabold text-white">#${idx + 1} ${l.leader}</span>
+                <span class="text-[11px] text-slate-400 ml-1.5">(${l.outlet} • ${l.members} staff)</span>
+              </div>
+              <div class="text-right">
+                <span class="font-extrabold text-amber-400">${l.points} pts</span>
+                <span class="text-[10px] text-emerald-400 block">Rs. ${l.collection.toLocaleString()}</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bar-3d-track overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 bar-3d-fill" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderScorecardTable(staffStats = cachedStaffStats) {
+      const query = (document.getElementById('scorecard-search').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('scorecard-tbody');
+
+      const filtered = staffStats.filter(s =>
+        s.name.toLowerCase().includes(query) ||
+        s.role.toLowerCase().includes(query) ||
+        s.leader.toLowerCase().includes(query) ||
+        s.outlet.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="py-6 text-center text-slate-500">No matching staff records found.</td></tr>`;
+        return;
+      }
+
+      const maxPts = Math.max(1, ...staffStats.map(s => s.unifiedPoints));
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const pct = Math.round((s.unifiedPoints / maxPts) * 100);
+        const safeName = s.name.replace(/'/g, "\\'");
+        const badge = idx === 0
+          ? '<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold">1st</span>'
+          : idx === 1
+            ? '<span class="px-2 py-0.5 rounded bg-slate-300 text-slate-950 font-extrabold">2nd</span>'
+            : idx === 2
+              ? '<span class="px-2 py-0.5 rounded bg-amber-600 text-white font-extrabold">3rd</span>'
+              : `<span class="text-slate-400 font-semibold">#${idx + 1}</span>`;
+
+        return `
+          <tr onclick="open360Modal('${safeName}')" class="cursor-pointer hover:bg-sky-500/10 transition">
+            <td class="py-3 px-3">${badge}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-white">${s.name}</div>
+              <span class="text-[10px] text-sky-300/90">${s.role}</span>
+            </td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px]">${s.outlet}</span></td>
+            <td class="py-3 px-3 text-slate-300">${s.leader}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="font-bold text-sky-300">${s.renDone}</span>
+              <span class="block text-[10px] text-slate-400">(${s.renPts.toFixed(1)} pts)</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="font-bold text-indigo-300">${s.supDone}</span>
+              <span class="block text-[10px] text-slate-400">(${s.supPts.toFixed(1)} pts)</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="font-bold text-purple-300">${s.hudaDone}</span>
+              <span class="block text-[10px] text-slate-400">(${s.hudaPts.toFixed(1)} pts)</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="font-bold text-cyan-300">${s.netDone}</span>
+              <span class="block text-[10px] text-slate-400">(${s.netPts.toFixed(1)} pts)</span>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <span class="font-bold text-fuchsia-300">${s.ncDone}</span>
+              <span class="block text-[10px] text-slate-400">(${s.ncPts.toFixed(1)} pts)</span>
+            </td>
+            <td class="py-3 px-3 text-right font-bold text-emerald-400">Rs. ${s.colAmount.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right font-display font-extrabold text-sm text-amber-400">${s.unifiedPoints.toFixed(1)}</td>
+            <td class="py-3 px-3">
+              <div class="w-full h-2 rounded-full bar-3d-track overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400" style="width: ${pct}%"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderActivityLog(tasks = getFilteredTasks(false, false)) {
+      const typeFilter = document.getElementById('log-type-filter').value;
+      const query = (document.getElementById('log-search').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('unified-log-tbody');
+
+      const filtered = tasks.filter(t => {
+        if (typeFilter !== 'ALL' && t.type !== typeFilter) return false;
+        if (!query) return true;
+        const hay = `${t.staffName} ${t.outlet} ${t.leader} ${t.username || ''} ${t.location || ''} ${t.address || ''} ${t.supportType || ''} ${t.networkType || ''} ${t.ttId || ''} ${t.gps || ''} ${t.goodsSn || ''} ${t.connectionType || ''}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-500">No field logs found for this filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const pts = getTaskPoints(t);
+        let modBadge = '';
+        let clientInfo = '';
+        let taskDetail = '';
+        let scoreCol = '';
+
+        if (t.type === 'renewal') {
+          modBadge = `<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30 font-bold">Renewal (${t.category})</span>`;
+          clientInfo = `<strong class="text-slate-200 font-mono">${t.username}</strong><span class="block text-[10px] text-slate-400">${t.mobile} • ${t.address}</span>`;
+          const stColor = t.status === 'Renew Done' ? 'text-emerald-400 font-bold' : t.status === 'Renewal Pending' ? 'text-amber-400 font-semibold' : 'text-rose-400 font-semibold';
+          taskDetail = `<span class="${stColor}">${t.status}</span>${t.reason ? `<span class="block text-[11px] text-amber-300 mt-0.5">Reason: ${t.reason}</span>` : ''}`;
+          scoreCol = `<span class="font-bold ${pts > 0 ? 'text-amber-400' : 'text-slate-500'}">+${pts.toFixed(1)} pts</span>`;
+        } else if (t.type === 'support') {
+          modBadge = `<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-bold">Support/HUDA</span>`;
+          clientInfo = `<strong class="text-slate-200 font-mono">${t.username}</strong><span class="block text-[10px] text-slate-400">${t.mobile} • ${t.address}</span>`;
+          const metaParts = [];
+          if (t.ttId) metaParts.push(`TT: ${t.ttId}`);
+          if (t.gps) metaParts.push(`GPS: ${t.gps}`);
+          taskDetail = `<span class="text-indigo-200 font-semibold">${t.supportType}</span> • <span class="${t.status === 'Done' ? 'text-emerald-400' : 'text-amber-400'}">${t.status}</span>${metaParts.length ? `<span class="block text-[10px] text-indigo-300 mt-0.5">${metaParts.join(' • ')}</span>` : ''}`;
+          scoreCol = `<span class="font-bold ${pts > 0 ? 'text-amber-400' : 'text-slate-500'}">+${pts.toFixed(1)} pts</span>`;
+        } else if (t.type === 'network') {
+          modBadge = `<span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 font-bold">Network Ops</span>`;
+          clientInfo = `<strong class="text-slate-200">${t.location}</strong>${t.gps ? `<span class="block text-[10px] text-cyan-300">GPS: ${t.gps}</span>` : ''}`;
+          taskDetail = `<span class="text-cyan-200 font-semibold">${t.networkType}</span> • <span class="${t.status === 'Done' ? 'text-emerald-400' : 'text-amber-400'}">${t.status}</span>`;
+          scoreCol = `<span class="font-bold ${pts > 0 ? 'text-amber-400' : 'text-slate-500'}">+${pts.toFixed(1)} pts</span>`;
+        } else if (t.type === 'collection') {
+          modBadge = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">Collection</span>`;
+          clientInfo = `<strong class="text-slate-200 font-mono">${t.username}</strong><span class="block text-[10px] text-slate-400">${t.mobile} • ${t.address}</span>`;
+          taskDetail = `<span class="text-emerald-300 font-semibold">Pending Amount Collected</span>`;
+          scoreCol = `<span class="font-extrabold text-emerald-400">Rs. ${Number(t.amount).toLocaleString()}</span>`;
+        } else if (t.type === 'newconnection') {
+          modBadge = `<span class="px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30 font-bold">New Connection</span>`;
+          clientInfo = `<strong class="text-slate-200 font-mono">${t.username}</strong><span class="block text-[10px] text-slate-400">${t.mobile} • ${t.address}</span>`;
+          taskDetail = `<span class="text-fuchsia-200 font-semibold">${t.connectionType || 'FTTH'}</span> • <span class="${t.status === 'Done' ? 'text-emerald-400' : 'text-amber-400'}">${t.status}</span><span class="block text-[10px] text-slate-400 mt-0.5">SN: ${t.goodsSn || '—'} • Wire: ${t.dropWireLength || '0'}m</span>`;
+          scoreCol = `<span class="font-bold ${pts > 0 ? 'text-fuchsia-400' : 'text-slate-500'}">+${pts.toFixed(1)} pts</span>`;
+        }
+
+        const isBeingEdited = editingTaskId === t.id;
+        return `
+          <tr class="hover:bg-slate-800/40 transition ${isBeingEdited ? 'bg-amber-500/10' : ''}">
+            <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${t.date}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">${modBadge}</td>
+            <td class="py-2.5 px-3"><strong class="text-white">${t.staffName}</strong><span class="block text-[10px] text-slate-400">${t.role}</span></td>
+            <td class="py-2.5 px-3"><span class="text-sky-300 font-semibold">${t.outlet}</span><span class="block text-[10px] text-slate-400">TL: ${t.leader}</span></td>
+            <td class="py-2.5 px-3">${clientInfo}</td>
+            <td class="py-2.5 px-3">${taskDetail}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">${scoreCol}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-2">
+                <button onclick="startEditTask('${t.id}')" class="px-2 py-1 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition">Edit</button>
+                <button onclick="deleteTask('${t.id}')" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-semibold transition">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function deleteTask(id, reopen360 = false) {
+      const task = appData.tasks.find(t => t.id === id);
+      if (!task) return;
+      const label = `${task.type.toUpperCase()} - ${task.username || task.location || ''} (${task.staffName}, ${task.date})`;
+      if (!confirm(`Are you sure you want to permanently delete this saved task?\n\n${label}`)) return;
+
+      if (editingTaskId === id) {
+        cancelEditTask();
+      }
+      appData.tasks = appData.tasks.filter(t => t.id !== id);
+      saveData();
+      renderDashboard();
+      if (reopen360 && active360StaffName) {
+        open360Modal(active360StaffName);
+      }
+      showToast('Task log deleted.');
+    }
+
+    function open360Modal(staffName) {
+      const rec = cachedStaffStats.find(s => s.name === staffName);
+      if (!rec) {
+        close360Modal();
+        return;
+      }
+      active360StaffName = staffName;
+
+      document.getElementById('m360-title').textContent = `${rec.name} — Unified Score: ${rec.unifiedPoints.toFixed(1)} Points`;
+      document.getElementById('m360-subtitle').textContent = `${rec.outlet} Outlet • Team Leader: ${rec.leader} • Primary Tag: ${rec.role}`;
+
+      const body = document.getElementById('m360-body');
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+          <div class="bg-[#081024] border border-sky-500/30 rounded-xl p-3 text-center">
+            <div class="text-[10px] text-slate-400 uppercase">Renewal</div>
+            <div class="text-lg font-extrabold text-sky-400 mt-0.5">${rec.renPts.toFixed(1)} pts</div>
+            <div class="text-[10px] text-slate-400">${rec.renDone} tasks</div>
+          </div>
+          <div class="bg-[#081024] border border-indigo-500/30 rounded-xl p-3 text-center">
+            <div class="text-[10px] text-slate-400 uppercase">Support</div>
+            <div class="text-lg font-extrabold text-indigo-400 mt-0.5">${rec.supPts.toFixed(1)} pts</div>
+            <div class="text-[10px] text-slate-400">${rec.supDone} tasks</div>
+          </div>
+          <div class="bg-[#081024] border border-purple-500/30 rounded-xl p-3 text-center">
+            <div class="text-[10px] text-slate-400 uppercase">HUDA</div>
+            <div class="text-lg font-extrabold text-purple-400 mt-0.5">${rec.hudaPts.toFixed(1)} pts</div>
+            <div class="text-[10px] text-slate-400">${rec.hudaDone} updates</div>
+          </div>
+          <div class="bg-[#081024] border border-cyan-500/30 rounded-xl p-3 text-center">
+            <div class="text-[10px] text-slate-400 uppercase">Network</div>
+            <div class="text-lg font-extrabold text-cyan-400 mt-0.5">${rec.netPts.toFixed(1)} pts</div>
+            <div class="text-[10px] text-slate-400">${rec.netDone} ops</div>
+          </div>
+          <div class="bg-[#081024] border border-fuchsia-500/30 rounded-xl p-3 text-center">
+            <div class="text-[10px] text-slate-400 uppercase">New Conn.</div>
+            <div class="text-lg font-extrabold text-fuchsia-400 mt-0.5">${rec.ncPts.toFixed(1)} pts</div>
+            <div class="text-[10px] text-slate-400">${rec.ncDone} done</div>
+          </div>
+          <div class="bg-[#081024] border border-emerald-500/30 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+            <div class="text-[10px] text-slate-400 uppercase">Collection</div>
+            <div class="text-base font-extrabold text-emerald-400 mt-0.5">Rs. ${rec.colAmount.toLocaleString()}</div>
+            <div class="text-[10px] text-slate-400">${rec.colCount} receipts</div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">All Cross-Functional Tasks Logged (${rec.tasks.length})</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#081024] text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                  <th class="py-2 px-3">Date</th>
+                  <th class="py-2 px-3">Category</th>
+                  <th class="py-2 px-3">Details</th>
+                  <th class="py-2 px-3 text-right">Credit</th>
+                  <th class="py-2 px-3 text-center">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${rec.tasks.length === 0
+                  ? `<tr><td colspan="5" class="py-4 text-center text-slate-500">No tasks in this period.</td></tr>`
+                  : rec.tasks.map(t => {
+                    const pts = getTaskPoints(t);
+                    const supExtra = (t.ttId || t.gps) ? ` [${[t.ttId ? 'TT: ' + t.ttId : '', t.gps ? 'GPS: ' + t.gps : ''].filter(Boolean).join(', ')}]` : '';
+                    const netExtra = t.gps ? ` [GPS: ${t.gps}]` : '';
+                    const desc = t.type === 'renewal'
+                      ? `${t.username} (${t.category}) — ${t.status}${t.reason ? ` [${t.reason}]` : ''}`
+                      : t.type === 'support'
+                        ? `${t.username} — ${t.supportType} (${t.status})${supExtra}`
+                        : t.type === 'network'
+                          ? `${t.networkType} @ ${t.location} (${t.status})${netExtra}`
+                          : t.type === 'newconnection'
+                            ? `${t.username} (${t.connectionType || 'FTTH'}) — SN: ${t.goodsSn || '—'}, Wire: ${t.dropWireLength || '0'}m (${t.status})`
+                            : `${t.username} (${t.address}) — Collection`;
+                    const credit = t.type === 'collection'
+                      ? `<span class="text-emerald-400 font-bold">Rs. ${Number(t.amount).toLocaleString()}</span>`
+                      : `<span class="text-amber-400 font-bold">+${pts.toFixed(1)} pts</span>`;
+                    return `
+                      <tr>
+                        <td class="py-2 px-3 text-slate-400 whitespace-nowrap">${t.date}</td>
+                        <td class="py-2 px-3 uppercase font-bold text-[10px] text-sky-300">${t.type}</td>
+                        <td class="py-2 px-3 text-slate-200">${desc}</td>
+                        <td class="py-2 px-3 text-right whitespace-nowrap">${credit}</td>
+                        <td class="py-2 px-3 text-center whitespace-nowrap">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button onclick="startEditTask('${t.id}')" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-[10px] font-semibold">Edit</button>
+                            <button onclick="deleteTask('${t.id}', true)" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-semibold">Delete</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('staff-360-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function close360Modal() {
+      active360StaffName = null;
+      const modal = document.getElementById('staff-360-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openTeamModal() {
+      renderTeamDirectory();
+      const modal = document.getElementById('team-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTeamModal() {
+      cancelEditStaff();
+      const modal = document.getElementById('team-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderTeamDirectory() {
+      const tbody = document.getElementById('team-directory-tbody');
+      tbody.innerHTML = appData.staff.map(s => {
+        const isEditing = editingStaffId === s.id;
+        return `
+        <tr class="hover:bg-slate-800/40 ${isEditing ? 'bg-amber-500/10' : ''}">
+          <td class="py-2.5 px-3 font-bold text-white">${s.name}</td>
+          <td class="py-2.5 px-3 text-sky-300">${s.role}</td>
+          <td class="py-2.5 px-3 text-slate-200">${s.leader}</td>
+          <td class="py-2.5 px-3">${s.outlet}</td>
+          <td class="py-2.5 px-3 text-slate-400">${s.phone || '—'}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-2">
+              <button onclick="startEditStaff('${s.id}')" class="px-2.5 py-1 rounded bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-[11px] font-semibold transition">Edit</button>
+              <button onclick="removeStaff('${s.id}')" class="px-2.5 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[11px] font-semibold transition">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join('');
+    }
+
+    function startEditStaff(id) {
+      const s = appData.staff.find(item => item.id === id);
+      if (!s) return;
+
+      editingStaffId = s.id;
+      document.getElementById('new-staff-name').value = s.name;
+      document.getElementById('new-staff-role').value = s.role;
+      document.getElementById('new-staff-leader').value = s.leader;
+      document.getElementById('new-staff-outlet').value = s.outlet;
+      document.getElementById('new-staff-phone').value = s.phone || '';
+
+      document.getElementById('staff-form').classList.add('border-amber-400/60', 'bg-amber-500/5');
+      document.getElementById('editing-staff-banner').classList.remove('hidden');
+      document.getElementById('editing-staff-label').textContent = s.name;
+
+      const submitBtn = document.getElementById('staff-submit-btn');
+      submitBtn.textContent = 'Update Staff';
+      submitBtn.className = 'flex-1 px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition whitespace-nowrap';
+      document.getElementById('staff-cancel-btn').classList.remove('hidden');
+
+      renderTeamDirectory();
+      document.getElementById('new-staff-name').focus();
+    }
+
+    function cancelEditStaff() {
+      editingStaffId = null;
+      const form = document.getElementById('staff-form');
+      if (form) {
+        form.reset();
+        form.classList.remove('border-amber-400/60', 'bg-amber-500/5');
+      }
+      const banner = document.getElementById('editing-staff-banner');
+      if (banner) banner.classList.add('hidden');
+      const submitBtn = document.getElementById('staff-submit-btn');
+      if (submitBtn) {
+        submitBtn.textContent = '+ Add Staff';
+        submitBtn.className = 'flex-1 px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition whitespace-nowrap';
+      }
+      const cancelBtn = document.getElementById('staff-cancel-btn');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+      renderTeamDirectory();
+    }
+
+    function handleStaffSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-staff-name').value.trim();
+      const role = document.getElementById('new-staff-role').value;
+      const leader = document.getElementById('new-staff-leader').value.trim();
+      const outlet = document.getElementById('new-staff-outlet').value;
+      const phone = document.getElementById('new-staff-phone').value.trim();
+
+      if (!name || !leader) {
+        showToast('Staff Name and Team Leader are required.', 'error');
+        return;
+      }
+
+      if (editingStaffId) {
+        const idx = appData.staff.findIndex(s => s.id === editingStaffId);
+        if (idx !== -1) {
+          const oldStaff = appData.staff[idx];
+          const oldName = oldStaff.name;
+
+          appData.staff[idx] = { ...oldStaff, name, role, leader, outlet, phone };
+
+          appData.tasks = appData.tasks.map(t => {
+            if (t.staffId === editingStaffId || t.staffName === oldName) {
+              return {
+                ...t,
+                staffId: editingStaffId,
+                staffName: name,
+                role,
+                leader,
+                outlet
+              };
+            }
+            return t;
+          });
+
+          saveData();
+          cancelEditStaff();
+          populateStaffDropdowns();
+          renderDashboard();
+          showToast(`${name} updated & synced across field logs!`);
+        }
+      } else {
+        appData.staff.push({ id: 's_' + Date.now(), name, role, leader, outlet, phone });
+        saveData();
+        e.target.reset();
+        renderTeamDirectory();
+        populateStaffDropdowns();
+        renderDashboard();
+        showToast(`${name} added (${outlet} • TL: ${leader})!`);
+      }
+    }
+
+    function removeStaff(id) {
+      if (appData.staff.length <= 1) {
+        showToast('At least one staff member must remain.', 'error');
+        return;
+      }
+      const target = appData.staff.find(s => s.id === id);
+      if (!target) return;
+      if (!confirm(`Are you sure you want to remove "${target.name}" (${target.outlet}) from the Staff Directory?`)) {
+        return;
+      }
+      if (editingStaffId === id) {
+        cancelEditStaff();
+      }
+      appData.staff = appData.staff.filter(s => s.id !== id);
+      saveData();
+      renderTeamDirectory();
+      populateStaffDropdowns();
+      renderDashboard();
+      showToast(`${target.name} removed from directory.`);
+    }
+
+    function exportToExcel() {
+      try {
+        const wb = XLSX.utils.book_new();
+        const staffStats = computeUnifiedStaffStats(false, false);
+
+        const rankSheet = staffStats.map((s, i) => ({
+          Rank: i + 1,
+          'Staff Name': s.name,
+          'Primary Role': s.role,
+          Outlet: s.outlet,
+          'Team Leader': s.leader,
+          'Renewal Done': s.renDone,
+          'Renewal Points': s.renPts,
+          'Support Done': s.supDone,
+          'Support Points': s.supPts,
+          'HUDA Updates': s.hudaDone,
+          'HUDA Points': s.hudaPts,
+          'Network Ops Done': s.netDone,
+          'Network Points': s.netPts,
+          'New Connection Done': s.ncDone,
+          'New Connection Points': s.ncPts,
+          'Collection (NPR)': s.colAmount,
+          'Unified Total Points': s.unifiedPoints
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rankSheet), 'Unified Staff Ranking');
+
+        const allTasks = getFilteredTasks(true, false);
+        const outletSheet = OUTLETS.map(o => {
+          const oTasks = allTasks.filter(t => t.outlet === o);
+          const pts = oTasks.reduce((sum, t) => sum + getTaskPoints(t), 0);
+          const col = oTasks.filter(t => t.type === 'collection').reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+          return {
+            Outlet: o,
+            'Total Tasks Logged': oTasks.length,
+            'Unified Points': Number(pts.toFixed(1)),
+            'Total Collection (NPR)': col
+          };
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(outletSheet), 'Outlet Summary');
+
+        const leaderMap = new Map();
+        staffStats.forEach(s => {
+          if (!leaderMap.has(s.leader)) leaderMap.set(s.leader, { 'Team Leader': s.leader, Outlet: s.outlet, 'Staff Count': 0, 'Unified Points': 0, 'Collection (NPR)': 0 });
+          const item = leaderMap.get(s.leader);
+          item['Staff Count'] += 1;
+          item['Unified Points'] = Number((item['Unified Points'] + s.unifiedPoints).toFixed(1));
+          item['Collection (NPR)'] += s.colAmount;
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(Array.from(leaderMap.values())), 'Team Leader Summary');
+
+        const logsSheet = getFilteredTasks(false, false).map(t => ({
+          Date: t.date,
+          Category: t.type.toUpperCase(),
+          'Staff Name': t.staffName,
+          'Primary Role': t.role,
+          Outlet: t.outlet,
+          'Team Leader': t.leader,
+          'Client Username / Location': t.username || t.location || '',
+          Mobile: t.mobile || '',
+          Address: t.address || '',
+          'Task Detail': t.supportType || t.networkType || t.connectionType || t.category || 'Collection',
+          'TT ID': t.ttId || '',
+          'GPS': t.gps || '',
+          'Goods SN': t.goodsSn || '',
+          'Drop Wire Length (m)': t.dropWireLength || '',
+          'Connection Type': t.connectionType || '',
+          Status: t.status || 'Collected',
+          Reason: t.reason || '',
+          'Points Earned': getTaskPoints(t),
+          'Amount Collected (NPR)': t.amount || 0
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(logsSheet), 'All Field Logs');
+
+        const tag = reportMode === 'day'
+          ? document.getElementById('filter-date').value
+          : reportMode === 'month'
+            ? document.getElementById('filter-month').value
+            : 'AllTime';
+        const fname = `Subisu_Chandrauta_Unified_ME_${selectedOutlet}_${tag}.xlsx`;
+        XLSX.writeFile(wb, fname);
+        showToast(`Exported ${fname} successfully!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Excel export failed.', 'error');
+      }
+    }
+  </script>
+</body>
+</html>
